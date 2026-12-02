@@ -1693,6 +1693,17 @@ function buildSmart5P1RActivities(opts) {
   if (format === 'HIKMAH') {
     p1[1] = p1[1].replace(/\.$/, '') + ' menerusi persoalan inkuiri falsafah (HIKMAH).';
   }
+  if (opts.bukuTeks && opts.bukuTeks.ms) {
+    const bt = opts.bukuTeks;
+    const btMs = escapeHtml(String(bt.ms));
+    const btTing = escapeHtml(String(bt.tingkatan || opts.tingkatan || ''));
+    const btSnippet = escapeHtml(String(bt.isi || '').slice(0, 175).trim());
+    p1.unshift(`<strong>Rujukan Buku Teks (${btTing}, m/s ${btMs}):</strong> Guru memaparkan bahan rangsangan dan tajuk daripada Buku Teks halaman ${btMs}${bt.tajuk ? ` (<em>${escapeHtml(bt.tajuk)}</em>)` : ''}.`);
+    if (btSnippet) {
+      p2[0] = `Murid meneliti dan meneroka petikan/tugasan pada Buku Teks halaman ${btMs} (<em>"${btSnippet}..."</em>) secara berpasangan.`;
+    }
+    p4[0] = `${p4[0].replace(/\.$/, '')} berpandukan maklumat dan latihan pada Buku Teks halaman ${btMs}.`;
+  }
   if (sp2Short) {
     p4.push(`Gabung jalin ${sp2Short}: Murid turut mengintegrasikan aspek kemahiran kedua ini secara terancang dalam tugasan yang dihasilkan.`);
   }
