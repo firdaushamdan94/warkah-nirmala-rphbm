@@ -632,6 +632,26 @@
               </select>
             </div>
 
+            <div id="bt-page-box" class="p-3 rounded-xl bg-tealbrand/5 dark:bg-navy-800/70 border border-tealbrand/25 dark:border-slate-700 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-navy dark:text-mintbrand flex items-center gap-1.5">
+                  <span>📖 Rujukan Halaman Buku Teks (T2–T5)</span>
+                </label>
+                <button type="button" id="btn-bt-clear" onclick="clearBukuTeksSelection()" class="hidden text-[10px] font-semibold text-slate-500 hover:text-rose-600">Reset Halaman</button>
+              </div>
+              <div class="grid grid-cols-12 gap-2">
+                <div class="col-span-4 sm:col-span-3">
+                  <input type="number" id="input-bt-page" min="1" max="265" placeholder="m/s (cth: 15)" oninput="onBukuTeksPageInput(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-tealbrand" />
+                </div>
+                <div class="col-span-8 sm:col-span-9">
+                  <select id="input-bt-select" onchange="onBukuTeksSelectChange(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-tealbrand">
+                    <option value="">-- Pilih Halaman Buku Teks (Pilihan) --</option>
+                  </select>
+                </div>
+              </div>
+              <div id="bt-page-preview" class="hidden text-[11px] leading-snug text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-navy-900/70 rounded-lg px-2.5 py-1.5 border border-slate-200/80 dark:border-slate-700"></div>
+            </div>
+
             <div>
               <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tajuk / Fokus Pelajaran</label>
               <input type="text" id="input-tajuk" value="Kecerdasan Buatan (AI) dalam Kehidupan Harian" placeholder="Masukkan tajuk pelajaran atau petikan..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand" />
@@ -3565,6 +3585,11 @@
       // Kemas kini senarai Tema (10 Tema KP2027 untuk T1; 18 Tema KSSM untuk T2–T5)
       renderTemaOptions(isKP2027, preferredTema);
 
+      // Kemas kini senarai halaman buku teks bagi Tingkatan dipilih
+      if (typeof refreshBukuTeksPageSelector === 'function') {
+        refreshBukuTeksPageSelector(tingkatan);
+      }
+
       // Kemas kini dropdown 6 Nama Kelas Rasmi MRSM Bagan Datuk mengikut Tingkatan
       renderKelasDropdown('input-kelas', tingkatan);
 
@@ -4352,6 +4377,126 @@
       return { objektifHtml: selected.obj, kriteriaHtml: selected.kk };
     }
 
+    function refreshBukuTeksPageSelector(tingkatan) {
+      const sel = document.getElementById('input-bt-select');
+      const inp = document.getElementById('input-bt-page');
+      const preview = document.getElementById('bt-page-preview');
+      const clearBtn = document.getElementById('btn-bt-clear');
+      if (!sel || !inp) return;
+
+      const db = (typeof window.BUKU_TEKS_DB === 'object' && window.BUKU_TEKS_DB) ? window.BUKU_TEKS_DB[tingkatan] : null;
+      sel.innerHTML = '';
+      if (!db) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '-- Tiada buku teks digital bagi Tingkatan ini (isi Tajuk manual) --';
+        sel.appendChild(opt);
+        sel.disabled = true;
+        inp.disabled = true;
+        inp.value = '';
+        window._activeBukuTeksPage = null;
+        if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+
+      sel.disabled = false;
+      inp.disabled = false;
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = `-- Pilih Halaman Buku Teks ${tingkatan} (m/s 1–${Object.keys(db).length}) --`;
+      sel.appendChild(defOpt);
+
+      Object.keys(db).map(Number).sort((a, b) => a - b).forEach(ms => {
+        const entry = db[ms];
+        const opt = document.createElement('option');
+        opt.value = String(ms);
+        const labelTajuk = entry.tajuk ? ` — ${entry.tajuk}` : (entry.tema ? ` — ${entry.tema}` : '');
+        const shortIsi = !labelTajuk && entry.isi ? ` — ${entry.isi.slice(0, 48)}...` : '';
+        opt.textContent = `m/s ${ms}${labelTajuk}${shortIsi}`;
+        sel.appendChild(opt);
+      });
+
+      window._activeBukuTeksPage = null;
+      inp.value = '';
+      if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
+    function applyBukuTeksPage(msRaw, fromInput = false) {
+      const tingkatan = document.getElementById('input-tingkatan')?.value || 'Tingkatan 4';
+      const db = (typeof window.BUKU_TEKS_DB === 'object' && window.BUKU_TEKS_DB) ? window.BUKU_TEKS_DB[tingkatan] : null;
+      const sel = document.getElementById('input-bt-select');
+      const inp = document.getElementById('input-bt-page');
+      const preview = document.getElementById('bt-page-preview');
+      const clearBtn = document.getElementById('btn-bt-clear');
+      const ms = parseInt(msRaw, 10);
+
+      if (!db || !ms || !db[ms]) {
+        window._activeBukuTeksPage = null;
+        if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+        if (clearBtn) clearBtn.classList.add('hidden');
+        if (!fromInput && inp) inp.value = '';
+        return;
+      }
+
+      const entry = db[ms];
+      window._activeBukuTeksPage = { ...entry, tingkatan };
+      if (inp && !fromInput) inp.value = String(ms);
+      if (sel) sel.value = String(ms);
+      if (clearBtn) clearBtn.classList.remove('hidden');
+
+      // Kemas kini Tajuk jika halaman mempunyai tajuk buku teks
+      const tajukEl = document.getElementById('input-tajuk');
+      if (tajukEl) {
+        const autoTitle = entry.tajuk
+          ? `${entry.tajuk} (Buku Teks m/s ${ms})`
+          : `Aktiviti Buku Teks ${tingkatan} (m/s ${ms})`;
+        tajukEl.value = autoTitle;
+      }
+
+      // Padankan Tema KSSM secara automatik jika ditemui
+      const temaSel = document.getElementById('input-tema');
+      if (temaSel && entry.tema) {
+        const temaClean = entry.tema.replace(/^TEMA\s+\d+\s*:\s*/i, '').trim().toLowerCase();
+        const matchOpt = Array.from(temaSel.options).find(o => o.value.toLowerCase().includes(temaClean) || temaClean.includes(o.value.toLowerCase()));
+        if (matchOpt) temaSel.value = matchOpt.value;
+      }
+
+      if (preview) {
+        const spInfo = (entry.sp && entry.sp.length) ? ` • SP: ${entry.sp.join(', ')}` : '';
+        preview.innerHTML = `<span class="font-bold text-tealbrand dark:text-mintbrand">m/s ${ms}</span>${entry.tajuk ? ` • <strong>${escapeHtml(entry.tajuk)}</strong>` : ''}${spInfo}<br><span class="text-slate-500 dark:text-slate-400">${escapeHtml((entry.isi || '').slice(0, 165))}...</span>`;
+        preview.classList.remove('hidden');
+      }
+
+      if (typeof generateRPH === 'function') generateRPH(true);
+    }
+
+    function onBukuTeksSelectChange(val) {
+      applyBukuTeksPage(val, false);
+    }
+
+    function onBukuTeksPageInput(val) {
+      applyBukuTeksPage(val, true);
+    }
+
+    function clearBukuTeksSelection() {
+      const sel = document.getElementById('input-bt-select');
+      const inp = document.getElementById('input-bt-page');
+      const preview = document.getElementById('bt-page-preview');
+      const clearBtn = document.getElementById('btn-bt-clear');
+      window._activeBukuTeksPage = null;
+      if (sel) sel.value = '';
+      if (inp) inp.value = '';
+      if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+      if (clearBtn) clearBtn.classList.add('hidden');
+      if (typeof generateRPH === 'function') generateRPH(true);
+    }
+
+    function getActiveBukuTeksContext() {
+      return window._activeBukuTeksPage || null;
+    }
+
     function buildActivitiesRows(format, objType, tajuk, tema, ithinkShort, nilai, tempoh = 60, smartCtx = null) {
       if (typeof buildSmart5P1RActivities === 'function') {
         const res = buildSmart5P1RActivities({
@@ -4364,7 +4509,8 @@
           spList: smartCtx?.spList || [],
           tingkatan: smartCtx?.tingkatan || '',
           isKP2027: Boolean(smartCtx?.isKP2027),
-          variationIdx: Number.isFinite(smartCtx?.variationIdx) ? smartCtx.variationIdx : 0
+          variationIdx: Number.isFinite(smartCtx?.variationIdx) ? smartCtx.variationIdx : 0,
+          bukuTeks: getActiveBukuTeksContext()
         });
         if (smartCtx?.isDaily) {
           window._lastDaily5P1RInfo = res;
@@ -5151,7 +5297,8 @@ ${refleksi}`;
   </div>
 
   <script src="js/wrap-select.js?v=5"></script>
-  <script src="js/pdpc-5p1r-engine.js?v=1"></script>
+  <script src="js/buku-teks-bank.js?v=1"></script>
+  <script src="js/pdpc-5p1r-engine.js?v=2"></script>
   <script src="js/pak21-bank.js?v=1"></script>
   <script src="js/schedule-weekly.js?v=6"></script>
   <script src="js/intervensi-catatan.js?v=4"></script>
