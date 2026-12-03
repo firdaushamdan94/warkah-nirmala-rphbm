@@ -4842,7 +4842,7 @@
           tingkatan: smartCtx?.tingkatan || '',
           isKP2027: Boolean(smartCtx?.isKP2027),
           variationIdx: Number.isFinite(smartCtx?.variationIdx) ? smartCtx.variationIdx : 0,
-          bukuTeks: getActiveBukuTeksContext()
+          bukuTeks: (smartCtx && smartCtx.bukuTeks !== undefined) ? smartCtx.bukuTeks : getActiveBukuTeksContext()
         });
         if (smartCtx?.isDaily) {
           window._lastDaily5P1RInfo = res;
@@ -5630,9 +5630,9 @@ ${refleksi}`;
 
   <script src="js/wrap-select.js?v=5"></script>
   <script src="js/buku-teks-bank.js?v=1"></script>
-  <script src="js/pdpc-5p1r-engine.js?v=2"></script>
+  <script src="js/pdpc-5p1r-engine.js?v=3"></script>
   <script src="js/pak21-bank.js?v=1"></script>
-  <script src="js/schedule-weekly.js?v=6"></script>
+  <script src="js/schedule-weekly.js?v=7"></script>
   <script src="js/intervensi-catatan.js?v=4"></script>
   <script src="js/auth-accounts.js?v=3"></script>
 </body>
