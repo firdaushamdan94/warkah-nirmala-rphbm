@@ -1653,6 +1653,39 @@ function get5P1RBlueprintBank(ctx) {
   };
 }
 
+function toStudentCentricLine(line) {
+  let s = String(line || '').trim();
+  if (!s) return s;
+
+  // Pastikan perkataan "murid" digunakan, bukan "pelajar"
+  s = s.replace(/\bpelajar\b/gi, (m) => (m[0] === 'P' ? 'Murid' : 'murid'));
+
+  const rules = [
+    [/^Guru (memaparkan|menunjukkan|menayangkan)\b/i, (_, v) => `Murid melihat guru ${v.toLowerCase()}`],
+    [/^Guru (memperdengarkan\/menayangkan|memperdengarkan\/memaparkan)\b/i, (_, v) => `Murid mendengar dan melihat guru ${v.toLowerCase()}`],
+    [/^Guru memperdengarkan\b/i, 'Murid mendengar guru memperdengarkan'],
+    [/^Guru (menerangkan|menjelaskan|mengulas)\b/i, (_, v) => `Murid mendengar guru ${v.toLowerCase()}`],
+    [/^Guru membimbing murid\b/i, 'Murid dibimbing oleh guru'],
+    [/^Guru membimbing\b/i, 'Murid dibimbing oleh guru bagi'],
+    [/^Guru (mengemukakan|mengajukan)\b/i, (_, v) => `Murid meneliti dan merespons apabila guru ${v.toLowerCase()}`],
+    [/^Guru mengedarkan\b/i, 'Murid menerima dan meneliti bahan apabila guru mengedarkan'],
+    [/^Guru menyemak\b/i, 'Murid bersama-sama guru menyemak'],
+    [/^Guru menjalankan\b/i, 'Murid mengikuti aktiviti apabila guru menjalankan'],
+    [/^Guru memberikan\b/i, 'Murid menerima dan mengambil maklum apabila guru memberikan'],
+    [/^Guru (merumuskan|menutup)\b/i, (_, v) => `Murid bersama-sama guru ${v.toLowerCase()}`],
+    [/^Guru\s+([a-zà-ÿ])/i, (_, ch) => `Murid mengikuti sesi apabila guru ${ch.toLowerCase()}`],
+    [/^Rakan sekelas dan guru memberikan\b/i, 'Murid menerima daripada rakan sekelas dan guru']
+  ];
+
+  for (const [re, rep] of rules) {
+    if (re.test(s)) {
+      s = s.replace(re, rep);
+      break;
+    }
+  }
+  return s;
+}
+
 function buildSmart5P1RActivities(opts) {
   const format = opts.format || 'HIKMAH';
   const objType = opts.objType || 'MENULIS';
@@ -1697,24 +1730,20 @@ function buildSmart5P1RActivities(opts) {
     const bt = opts.bukuTeks;
     const btMs = escapeHtml(String(bt.msLabel || bt.ms));
     const btTing = escapeHtml(String(bt.tingkatan || opts.tingkatan || ''));
-    const btSnippet = escapeHtml(String(bt.isi || '').slice(0, 210).trim());
-    p1.unshift(`<strong>Rujukan Buku Teks (${btTing}, m/s ${btMs}):</strong> Guru memaparkan bahan rangsangan dan tajuk daripada Buku Teks halaman ${btMs}${bt.tajuk ? ` (<em>${escapeHtml(bt.tajuk)}</em>)` : ''}.`);
-    if (btSnippet) {
-      p2[0] = `Murid meneliti dan meneroka petikan/tugasan pada Buku Teks halaman ${btMs} (<em>"${btSnippet}..."</em>) secara berpasangan.`;
-    }
-    p4[0] = `${p4[0].replace(/\.$/, '')} berpandukan maklumat dan latihan pada Buku Teks halaman ${btMs}.`;
+    p1.unshift(`<strong>Rujukan Buku Teks (${btTing}, m/s ${btMs}):</strong> Murid melihat guru memaparkan bahan rangsangan dan tajuk daripada Buku Teks halaman ${btMs}${bt.tajuk ? ` (<em>${escapeHtml(bt.tajuk)}</em>)` : ''}.`);
+    p4[0] = `${p4[0].replace(/\.$/, '')} berpandukan maklumat pada Buku Teks halaman ${btMs}.`;
   }
   if (sp2Short) {
     p4.push(`Gabung jalin ${sp2Short}: Murid turut mengintegrasikan aspek kemahiran kedua ini secara terancang dalam tugasan yang dihasilkan.`);
   }
 
   const phases = [
-    { num: 1, name: 'Pelibatan',    min: masa.pelibatan,    items: p1 },
-    { num: 2, name: 'Penerokaan',   min: masa.penerokaan,   items: p2 },
-    { num: 3, name: 'Penerangan',   min: masa.penerangan,   items: p3 },
-    { num: 4, name: 'Pengembangan', min: masa.pengembangan, items: p4 },
-    { num: 5, name: 'Penilaian',    min: masa.penilaian,    items: p5 },
-    { num: 6, name: 'Rumusan',      min: masa.rumusan,      items: p6 }
+    { num: 1, name: 'Pelibatan',    min: masa.pelibatan,    items: p1.map(toStudentCentricLine) },
+    { num: 2, name: 'Penerokaan',   min: masa.penerokaan,   items: p2.map(toStudentCentricLine) },
+    { num: 3, name: 'Penerangan',   min: masa.penerangan,   items: p3.map(toStudentCentricLine) },
+    { num: 4, name: 'Pengembangan', min: masa.pengembangan, items: p4.map(toStudentCentricLine) },
+    { num: 5, name: 'Penilaian',    min: masa.penilaian,    items: p5.map(toStudentCentricLine) },
+    { num: 6, name: 'Rumusan',      min: masa.rumusan,      items: p6.map(toStudentCentricLine) }
   ];
 
   const html = phases.map(ph => {
