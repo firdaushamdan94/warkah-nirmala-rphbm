@@ -874,6 +874,9 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-open-ai-suite" onclick="openAISuiteModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-navy to-tealbrand-600 hover:from-navy-700 hover:to-tealbrand-500 text-white transition-all flex items-center gap-1.5 shadow-sm">
+              <span>✨ Suite AI (10 Fungsi)</span>
+            </button>
             <button type="button" onclick="saveToArchive()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-navy hover:bg-navy-700 text-white transition-all flex items-center gap-1.5 shadow-sm">
               <svg class="w-4 h-4 text-mintbrand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
               <span>Simpan Arkib</span>
@@ -5628,6 +5631,24 @@ ${refleksi}`;
     </div>
   </div>
 
+  <!-- MODAL SUITE PEMBANTU AI WARKAH NIRMALA (10-DALAM-1) -->
+  <div id="ai-suite-modal" class="no-print hidden fixed inset-0 z-[85] flex items-center justify-center p-4 bg-navy-950/75 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-4xl bg-white dark:bg-navy-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-navy via-navy-700 to-tealbrand text-white px-5 py-3.5 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-mintbrand">WARKAH NIRMALA • SUITE AI PEDAGOGI</div>
+          <h3 class="font-display font-extrabold text-sm sm:text-base">✨ Pembantu AI Pintar (10 Fungsi Bersepadu)</h3>
+        </div>
+        <button type="button" onclick="closeAISuiteModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white">✕ Tutup</button>
+      </div>
+      <div class="px-4 py-2.5 bg-slate-50 dark:bg-navy-800/70 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-2" id="ai-suite-context-bar"></div>
+      <div class="grid grid-cols-1 md:grid-cols-12 min-h-[420px] max-h-[75vh]">
+        <div id="ai-suite-sidebar" class="md:col-span-4 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-700 p-3 space-y-1.5 overflow-y-auto bg-slate-50/60 dark:bg-navy-950/40"></div>
+        <div id="ai-suite-workspace" class="md:col-span-8 p-4 sm:p-5 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/wrap-select.js?v=5"></script>
   <script src="js/buku-teks-bank.js?v=1"></script>
   <script src="js/pdpc-5p1r-engine.js?v=3"></script>
@@ -5635,5 +5656,6 @@ ${refleksi}`;
   <script src="js/schedule-weekly.js?v=7"></script>
   <script src="js/intervensi-catatan.js?v=4"></script>
   <script src="js/auth-accounts.js?v=3"></script>
+  <script src="js/ai-assistant-suite.js?v=1"></script>
 </body>
 </html>
