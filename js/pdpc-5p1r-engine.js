@@ -1695,9 +1695,9 @@ function buildSmart5P1RActivities(opts) {
   }
   if (opts.bukuTeks && opts.bukuTeks.ms) {
     const bt = opts.bukuTeks;
-    const btMs = escapeHtml(String(bt.ms));
+    const btMs = escapeHtml(String(bt.msLabel || bt.ms));
     const btTing = escapeHtml(String(bt.tingkatan || opts.tingkatan || ''));
-    const btSnippet = escapeHtml(String(bt.isi || '').slice(0, 175).trim());
+    const btSnippet = escapeHtml(String(bt.isi || '').slice(0, 210).trim());
     p1.unshift(`<strong>Rujukan Buku Teks (${btTing}, m/s ${btMs}):</strong> Guru memaparkan bahan rangsangan dan tajuk daripada Buku Teks halaman ${btMs}${bt.tajuk ? ` (<em>${escapeHtml(bt.tajuk)}</em>)` : ''}.`);
     if (btSnippet) {
       p2[0] = `Murid meneliti dan meneroka petikan/tugasan pada Buku Teks halaman ${btMs} (<em>"${btSnippet}..."</em>) secara berpasangan.`;
