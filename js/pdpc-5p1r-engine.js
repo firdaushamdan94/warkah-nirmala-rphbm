@@ -1811,7 +1811,8 @@ function cycleWeeklySlot5P1R(slotId) {
     spList: rec.spList,
     tingkatan: rec.tingkatan,
     isKP2027: rec.system === 'KP2027',
-    variationIdx: nextIdx
+    variationIdx: nextIdx,
+    bukuTeks: rec.bukuTeks || null
   });
 
   rec.variationIdx = nextIdx;

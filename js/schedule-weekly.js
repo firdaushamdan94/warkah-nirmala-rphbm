@@ -2327,6 +2327,8 @@ function renderWeeklyPlanner() {
     return;
   }
 
+  window._weeklySlotBukuTeks = {};
+
   container.innerHTML = slots.map((slot, idx) => {
     const dayIdx = HARI_ORDER.indexOf(slot.hari);
     const slotDateISO = addDaysToISO(mondayISO, dayIdx >= 0 ? dayIdx : 0);
@@ -2341,6 +2343,57 @@ function renderWeeklyPlanner() {
     const skillOpts = skillKeys.map(k => `<option value="${k}" ${k === defaultSkillKey ? 'selected' : ''}>${escapeHtml(formData.skills[k].label)}</option>`).join('');
     const skill2Opts = `<option value="">— Tiada (1 SK &amp; 1 SP sahaja) —</option>` + skillKeys.map(k => `<option value="${k}">${escapeHtml(formData.skills[k].label)}</option>`).join('');
     const spOpts = buildWeeklySPOptionsHtml(slot.tingkatan, defaultSkillKey);
+
+    const btDb = (typeof window.BUKU_TEKS_DB === 'object' && window.BUKU_TEKS_DB) ? window.BUKU_TEKS_DB[slot.tingkatan] : null;
+    const komsasData = (typeof KOMSAS_SENI_BAHASA_DB === 'object' && KOMSAS_SENI_BAHASA_DB) ? KOMSAS_SENI_BAHASA_DB[slot.tingkatan] : null;
+
+    let btBoxHtml = '';
+    if (btDb) {
+      const btNums = Object.keys(btDb).map(Number).sort((a, b) => a - b);
+      const btOpts = `<option value="">-- Pilih Halaman Buku Teks ${escapeHtml(slot.tingkatan)} (m/s 1–${btNums.length}) --</option>` + btNums.map(ms => {
+        const entry = btDb[ms];
+        const labelTajuk = entry.tajuk ? ` — ${entry.tajuk}` : (entry.tema ? ` — ${entry.tema}` : '');
+        const spHint = (entry.sp && entry.sp.length) ? ` [SP ${entry.sp.join(', ')}]` : '';
+        return `<option value="${ms}">m/s ${ms}${escapeHtml(labelTajuk)}${escapeHtml(spHint)}</option>`;
+      }).join('');
+      btBoxHtml = `
+        <div class="p-2.5 rounded-xl bg-tealbrand/5 dark:bg-navy-900/60 border border-tealbrand/25 dark:border-slate-700 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold text-navy dark:text-mintbrand">📖 Rujukan Halaman Buku Teks</label>
+            <button type="button" id="w-bt-clear-${slot.id}" onclick="clearWeeklyBukuTeks('${slot.id}')" class="hidden text-[10px] font-semibold text-slate-500 hover:text-rose-600">Reset Halaman</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="number" id="w-bt-start-${slot.id}" min="1" max="265" placeholder="Dari m/s" oninput="onWeeklyBukuTeksRangeInput('${slot.id}', '${escapeHtml(slot.tingkatan)}')" class="w-1/2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2 py-1 text-xs font-semibold" />
+            <span class="text-[10px] font-bold text-slate-500 shrink-0">hingga</span>
+            <input type="number" id="w-bt-end-${slot.id}" min="1" max="265" placeholder="Hingga m/s" oninput="onWeeklyBukuTeksRangeInput('${slot.id}', '${escapeHtml(slot.tingkatan)}')" class="w-1/2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2 py-1 text-xs font-semibold" />
+          </div>
+          <select id="w-bt-select-${slot.id}" onchange="onWeeklyBukuTeksSelectChange('${slot.id}', '${escapeHtml(slot.tingkatan)}', this.value)" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2 py-1 text-xs">${btOpts}</select>
+          <div id="w-bt-preview-${slot.id}" class="hidden text-[10.5px] leading-snug text-slate-600 dark:text-slate-300 bg-white/85 dark:bg-navy-900/70 rounded-lg px-2 py-1 border border-slate-200/80 dark:border-slate-700"></div>
+        </div>
+      `;
+    }
+
+    let komsasBoxHtml = '';
+    if (komsasData) {
+      const kOpts = `<option value="">-- Pilih Karya Novel / Antologi ${escapeHtml(komsasData.antologi)} --</option>` + komsasData.groups.map((grp, gIdx) => {
+        const itemsHtml = grp.items.map((title, iIdx) => `<option value="${gIdx}:${iIdx}">${escapeHtml(title)}</option>`).join('');
+        return `<optgroup label="${escapeHtml(grp.label)}">${itemsHtml}</optgroup>`;
+      }).join('');
+      komsasBoxHtml = `
+        <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-navy-900/60 border border-amber-200/90 dark:border-slate-700 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-[11px] font-bold text-navy dark:text-mintbrand">🎭 Bahan Seni Bahasa &amp; KOMSAS (${escapeHtml(slot.tingkatan)})</label>
+            <button type="button" id="w-komsas-clear-${slot.id}" onclick="clearWeeklyKomsas('${slot.id}')" class="hidden text-[10px] font-semibold text-slate-500 hover:text-rose-600">Reset Karya</button>
+          </div>
+          <select id="w-komsas-select-${slot.id}" onchange="onWeeklyKomsasSelectChange('${slot.id}', '${escapeHtml(slot.tingkatan)}', this.value)" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2 py-1.5 text-xs">${kOpts}</select>
+          <div id="w-komsas-preview-${slot.id}" class="hidden text-[10.5px] leading-snug text-slate-600 dark:text-slate-300 bg-white/85 dark:bg-navy-900/70 rounded-lg px-2 py-1 border border-amber-200/80 dark:border-slate-700"></div>
+        </div>
+      `;
+    }
+
+    const extraRefRowHtml = (btBoxHtml || komsasBoxHtml)
+      ? `<div class="grid grid-cols-1 ${btBoxHtml && komsasBoxHtml ? 'lg:grid-cols-2' : ''} gap-2">${btBoxHtml}${komsasBoxHtml}</div>`
+      : '';
 
     return `
       <div class="weekly-slot-card p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-navy-800/70 space-y-2.5" data-slot-id="${slot.id}" data-date-iso="${slotDateISO}">
@@ -2358,6 +2411,7 @@ function renderWeeklyPlanner() {
         </div>
 
         <div id="w-pdpc-fields-${slot.id}" class="space-y-2">
+          ${extraRefRowHtml}
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
             <div>
               <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">Tema (${isKP2027 ? '10 Tema KP2027' : '18 Tema KSSM'})</label>
@@ -2415,6 +2469,177 @@ function buildWeeklySPOptionsHtml(tingkatan, skillKey) {
 function onWeeklySkillChange(slotId, tingkatan) {
   const skillKey = document.getElementById(`w-skill-${slotId}`).value;
   document.getElementById(`w-sp-${slotId}`).innerHTML = buildWeeklySPOptionsHtml(tingkatan, skillKey);
+}
+
+function applyWeeklyBukuTeksRange(slotId, tingkatan, msStartRaw, msEndRaw = '', fromInput = false) {
+  const db = (typeof window.BUKU_TEKS_DB === 'object' && window.BUKU_TEKS_DB) ? window.BUKU_TEKS_DB[tingkatan] : null;
+  const sel = document.getElementById(`w-bt-select-${slotId}`);
+  const inpStart = document.getElementById(`w-bt-start-${slotId}`);
+  const inpEnd = document.getElementById(`w-bt-end-${slotId}`);
+  const preview = document.getElementById(`w-bt-preview-${slotId}`);
+  const clearBtn = document.getElementById(`w-bt-clear-${slotId}`);
+  const msStart = parseInt(msStartRaw, 10);
+  let msEnd = parseInt(msEndRaw, 10);
+
+  if (!window._weeklySlotBukuTeks) window._weeklySlotBukuTeks = {};
+
+  if (!db || !msStart || !db[msStart]) {
+    delete window._weeklySlotBukuTeks[slotId];
+    if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+    if (clearBtn) clearBtn.classList.add('hidden');
+    if (!fromInput && inpStart) inpStart.value = '';
+    return;
+  }
+
+  if (!msEnd || msEnd < msStart) msEnd = msStart;
+  if (msEnd - msStart > 10) msEnd = msStart + 10;
+
+  const entries = [];
+  for (let p = msStart; p <= msEnd; p++) {
+    if (db[p]) entries.push(db[p]);
+  }
+
+  const msLabel = msEnd > msStart ? `${msStart} hingga ${msEnd}` : `${msStart}`;
+  const tajukFound = (entries.find(e => e.tajuk)?.tajuk || '').trim();
+  const temaFound = (entries.find(e => e.tema)?.tema || '').trim();
+  const uniqueSPs = Array.from(new Set(entries.flatMap(e => Array.isArray(e.sp) ? e.sp : [])));
+  const combinedIsi = entries.map(e => e.isi || '').filter(Boolean).join(' | ');
+
+  window._weeklySlotBukuTeks[slotId] = {
+    ms: msStart,
+    msEnd,
+    msLabel,
+    tingkatan,
+    tajuk: tajukFound,
+    tema: temaFound,
+    sp: uniqueSPs,
+    isi: combinedIsi
+  };
+
+  if (inpStart && !fromInput) inpStart.value = String(msStart);
+  if (inpEnd && !fromInput && msEnd === msStart) inpEnd.value = '';
+  if (sel) sel.value = String(msStart);
+  if (clearBtn) clearBtn.classList.remove('hidden');
+
+  const tajukEl = document.getElementById(`w-tajuk-${slotId}`);
+  if (tajukEl) {
+    tajukEl.value = tajukFound
+      ? `${tajukFound} (Buku Teks m/s ${msLabel})`
+      : `Aktiviti Buku Teks ${tingkatan} (m/s ${msLabel})`;
+  }
+
+  const temaSel = document.getElementById(`w-tema-${slotId}`);
+  if (temaSel && temaFound) {
+    const temaClean = temaFound.replace(/^TEMA\s+\d+\s*:\s*/i, '').trim().toLowerCase();
+    const matchOpt = Array.from(temaSel.options).find(o => o.value.toLowerCase().includes(temaClean) || temaClean.includes(o.value.toLowerCase()));
+    if (matchOpt) temaSel.value = matchOpt.value;
+  }
+
+  const matchedSPs = (typeof findSkillAndSKForSP === 'function')
+    ? uniqueSPs.map(code => findSkillAndSKForSP(tingkatan, code)).filter(Boolean)
+    : [];
+  if (matchedSPs.length > 0) {
+    const sp1 = matchedSPs[0];
+    const skill1Sel = document.getElementById(`w-skill-${slotId}`);
+    const sp1Sel = document.getElementById(`w-sp-${slotId}`);
+    if (skill1Sel) {
+      skill1Sel.value = sp1.skillKey;
+      onWeeklySkillChange(slotId, tingkatan);
+    }
+    if (sp1Sel) sp1Sel.value = sp1.spCode;
+
+    const skill2Sel = document.getElementById(`w-skill2-${slotId}`);
+    const sp2Sel = document.getElementById(`w-sp2-${slotId}`);
+    if (matchedSPs.length > 1 && skill2Sel && sp2Sel) {
+      const sp2 = matchedSPs[1];
+      skill2Sel.value = sp2.skillKey;
+      onWeeklySkill2Change(slotId, tingkatan);
+      sp2Sel.value = sp2.spCode;
+    } else if (skill2Sel) {
+      skill2Sel.value = '';
+      onWeeklySkill2Change(slotId, tingkatan);
+    }
+  }
+
+  if (preview) {
+    const spText = matchedSPs.length > 0
+      ? `✨ <strong>SP Dikesan &amp; Dipilih:</strong> ${matchedSPs.map(m => escapeHtml(m.spCode)).join(', ')}`
+      : 'Tiada kod SP bercetak dikesan pada halaman ini.';
+    preview.innerHTML = `<span class="font-bold text-tealbrand dark:text-mintbrand">m/s ${escapeHtml(msLabel)}</span>${tajukFound ? ` &bull; <strong>${escapeHtml(tajukFound)}</strong>` : ''}<br><span class="text-[10px]">${spText}</span>`;
+    preview.classList.remove('hidden');
+  }
+}
+
+function onWeeklyBukuTeksSelectChange(slotId, tingkatan, val) {
+  const inpEnd = document.getElementById(`w-bt-end-${slotId}`);
+  if (inpEnd) inpEnd.value = '';
+  applyWeeklyBukuTeksRange(slotId, tingkatan, val, '', false);
+}
+
+function onWeeklyBukuTeksRangeInput(slotId, tingkatan) {
+  const s = document.getElementById(`w-bt-start-${slotId}`)?.value || '';
+  const e = document.getElementById(`w-bt-end-${slotId}`)?.value || '';
+  applyWeeklyBukuTeksRange(slotId, tingkatan, s, e, true);
+}
+
+function clearWeeklyBukuTeks(slotId) {
+  if (window._weeklySlotBukuTeks) delete window._weeklySlotBukuTeks[slotId];
+  const sel = document.getElementById(`w-bt-select-${slotId}`);
+  const inpStart = document.getElementById(`w-bt-start-${slotId}`);
+  const inpEnd = document.getElementById(`w-bt-end-${slotId}`);
+  const preview = document.getElementById(`w-bt-preview-${slotId}`);
+  const clearBtn = document.getElementById(`w-bt-clear-${slotId}`);
+  if (sel) sel.value = '';
+  if (inpStart) inpStart.value = '';
+  if (inpEnd) inpEnd.value = '';
+  if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+  if (clearBtn) clearBtn.classList.add('hidden');
+}
+
+function onWeeklyKomsasSelectChange(slotId, tingkatan, val) {
+  const data = (typeof KOMSAS_SENI_BAHASA_DB === 'object' && KOMSAS_SENI_BAHASA_DB) ? KOMSAS_SENI_BAHASA_DB[tingkatan] : null;
+  const preview = document.getElementById(`w-komsas-preview-${slotId}`);
+  const clearBtn = document.getElementById(`w-komsas-clear-${slotId}`);
+  if (!data || !val || !val.includes(':')) {
+    if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+    if (clearBtn) clearBtn.classList.add('hidden');
+    return;
+  }
+
+  const [gIdx, iIdx] = val.split(':').map(Number);
+  const grp = data.groups[gIdx];
+  const itemTitle = grp?.items?.[iIdx];
+  if (!grp || !itemTitle) return;
+
+  const shortGenre = grp.label.split(' (')[0].replace(` ${tingkatan}`, '');
+  const tajukEl = document.getElementById(`w-tajuk-${slotId}`);
+  if (tajukEl) tajukEl.value = `Aspek Seni Bahasa (${shortGenre}): ${itemTitle}`;
+
+  const matched = (typeof findSkillAndSKForSP === 'function') ? findSkillAndSKForSP(tingkatan, grp.spCode) : null;
+  if (matched) {
+    const skill1Sel = document.getElementById(`w-skill-${slotId}`);
+    const sp1Sel = document.getElementById(`w-sp-${slotId}`);
+    if (skill1Sel) {
+      skill1Sel.value = matched.skillKey;
+      onWeeklySkillChange(slotId, tingkatan);
+    }
+    if (sp1Sel) sp1Sel.value = matched.spCode;
+  }
+
+  if (clearBtn) clearBtn.classList.remove('hidden');
+  if (preview) {
+    preview.innerHTML = `<span class="font-bold text-amber-800 dark:text-amber-300">🎭 ${escapeHtml(shortGenre)}:</span> <strong>${escapeHtml(itemTitle)}</strong> &bull; <span class="text-tealbrand dark:text-mintbrand font-semibold">SP ${escapeHtml(grp.spCode)}</span>`;
+    preview.classList.remove('hidden');
+  }
+}
+
+function clearWeeklyKomsas(slotId) {
+  const sel = document.getElementById(`w-komsas-select-${slotId}`);
+  const preview = document.getElementById(`w-komsas-preview-${slotId}`);
+  const clearBtn = document.getElementById(`w-komsas-clear-${slotId}`);
+  if (sel) sel.value = '';
+  if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+  if (clearBtn) clearBtn.classList.add('hidden');
 }
 
 function onWeeklySkill2Change(slotId, tingkatan) {
@@ -2707,10 +2932,11 @@ function generateWeeklyRPHs() {
     const slotVarIdx = (typeof weeklySlotVariationMap !== 'undefined' && Number.isFinite(weeklySlotVariationMap[slot.id]))
       ? weeklySlotVariationMap[slot.id]
       : idx;
+    const slotBukuTeks = (window._weeklySlotBukuTeks && window._weeklySlotBukuTeks[slot.id]) || null;
     const { objektifHtml, kriteriaHtml } = buildObjectivesAndCriteria(skillInfo.objType, tajuk, tema, ithinkShort);
     const aktivitiRows = buildActivitiesRows(
       format, skillInfo.objType, tajuk, tema, ithinkShort, nilai, slot.tempoh,
-      { skList, spList, tingkatan: slot.tingkatan, isKP2027, variationIdx: slotVarIdx }
+      { skList, spList, tingkatan: slot.tingkatan, isKP2027, variationIdx: slotVarIdx, bukuTeks: slotBukuTeks }
     );
     const tempohLabel = slot.tempoh === 90 ? 'Kelas 1 Jam 30 Minit (90 Minit)' : 'Kelas 1 Jam (60 Minit)';
     const pedLabel = format === 'HIKMAH'
@@ -2852,6 +3078,7 @@ function generateWeeklyRPHs() {
       kelas: slot.kelas,
       system: formData.system,
       variationIdx: slotVarIdx,
+      bukuTeks: slotBukuTeks,
       savedAt: new Date().toLocaleString('ms-MY'),
       rpmData: {
         hari: slot.hari,
