@@ -652,6 +652,21 @@
               <div id="bt-page-preview" class="hidden text-[11px] leading-snug text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-navy-900/70 rounded-lg px-2.5 py-2 border border-slate-200/80 dark:border-slate-700 space-y-1"></div>
             </div>
 
+            <div id="komsas-seni-box" class="p-3 rounded-xl bg-amber-50/70 dark:bg-navy-800/70 border border-amber-200/90 dark:border-slate-700 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-navy dark:text-mintbrand flex items-center gap-1.5">
+                  <span>🎭 Bahan Seni Bahasa &amp; KOMSAS (T2–T4)</span>
+                </label>
+                <button type="button" id="btn-komsas-clear" onclick="clearKomsasSeniSelection()" class="hidden text-[10px] font-semibold text-slate-500 hover:text-rose-600">Reset Karya</button>
+              </div>
+              <div>
+                <select id="input-komsas-seni" onchange="onKomsasSeniSelectChange(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-tealbrand">
+                  <option value="">-- Pilih Karya Novel / Antologi KOMSAS (Pilihan) --</option>
+                </select>
+              </div>
+              <div id="komsas-seni-preview" class="hidden text-[11px] leading-snug text-slate-600 dark:text-slate-300 bg-white/85 dark:bg-navy-900/70 rounded-lg px-2.5 py-1.5 border border-amber-200/80 dark:border-slate-700"></div>
+            </div>
+
             <div>
               <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tajuk / Fokus Pelajaran</label>
               <input type="text" id="input-tajuk" value="Kecerdasan Buatan (AI) dalam Kehidupan Harian" placeholder="Masukkan tajuk pelajaran atau petikan..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand" />
@@ -3589,6 +3604,9 @@
       if (typeof refreshBukuTeksPageSelector === 'function') {
         refreshBukuTeksPageSelector(tingkatan);
       }
+      if (typeof refreshKomsasSeniSelector === 'function') {
+        refreshKomsasSeniSelector(tingkatan);
+      }
 
       // Kemas kini dropdown 6 Nama Kelas Rasmi MRSM Bagan Datuk mengikut Tingkatan
       renderKelasDropdown('input-kelas', tingkatan);
@@ -4576,6 +4594,235 @@
       if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
       if (clearBtn) clearBtn.classList.add('hidden');
       if (typeof generateRPH === 'function') generateRPH(true);
+    }
+
+    const KOMSAS_SENI_BAHASA_DB = {
+      "Tingkatan 2": {
+        antologi: "Ku Ingin Berterima Kasih",
+        groups: [
+          {
+            label: "Novel Tingkatan 2",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: [
+              "Meniti Impian – Osman Ayop",
+              "Jalan ke Puncak – Juri Durabi",
+              "Jejak Monpus – Zulaiha Paikon",
+              "Darah Titik di Semantan – Arman Sani"
+            ]
+          },
+          {
+            label: "Puisi Tradisional (Antologi Ku Ingin Berterima Kasih)",
+            type: "PUISI",
+            spCode: "4.1.2",
+            items: ["Pantun Dua Kerat (Nasihat)", "Syair Pohon Buluh"]
+          },
+          {
+            label: "Puisi Moden / Sajak (Antologi Ku Ingin Berterima Kasih)",
+            type: "PUISI",
+            spCode: "4.1.2",
+            items: ["Kita Umpama Sehelai Daun", "Kuingin Berterima Kasih", "Aku", "Kunci Bahasa"]
+          },
+          {
+            label: "Prosa Tradisional (Antologi Ku Ingin Berterima Kasih)",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: ["Asal Padi"]
+          },
+          {
+            label: "Cerpen (Antologi Ku Ingin Berterima Kasih)",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: ["Oren", "Hadiah", "Kuih Bakul Limau Mandarin"]
+          },
+          {
+            label: "Drama (Antologi Ku Ingin Berterima Kasih)",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: ["Hadiah"]
+          }
+        ]
+      },
+      "Tingkatan 3": {
+        antologi: "Bintang Hati",
+        groups: [
+          {
+            label: "Novel Tingkatan 3",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: [
+              "Hempasan Ombak – Zailiani Taslim",
+              "Tawanan Komander Caucasus – Ruzaini Yahya",
+              "Justeru Impian di Jaring – Zaid Akhtar",
+              "Beruk @ Chot – Azizi Haji Abdullah"
+            ]
+          },
+          {
+            label: "Syair dan Seloka (Antologi Bintang Hati)",
+            type: "PUISI",
+            spCode: "4.1.2",
+            items: ["Syair Burung Nuri", "Seloka Santap Istiadat"]
+          },
+          {
+            label: "Sajak (Antologi Bintang Hati)",
+            type: "PUISI",
+            spCode: "4.1.2",
+            items: ["Kijang yang Lelah", "Pesan Ibu Beribu-ribu", "Senja di Palang Besi", "Bintang"]
+          },
+          {
+            label: "Prosa Tradisional (Antologi Bintang Hati)",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: ["Bahagia Sesudah Derita"]
+          },
+          {
+            label: "Cerpen (Antologi Bintang Hati)",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: ["Legasi Tapai Ubi", "Sekeping Tanah", "Bawod"]
+          },
+          {
+            label: "Drama (Antologi Bintang Hati)",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: ["Tenang-tenang Air di Tasik"]
+          }
+        ]
+      },
+      "Tingkatan 4": {
+        antologi: "Jaket Kulit Kijang dari Istanbul",
+        groups: [
+          {
+            label: "Novel Tingkatan 4",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: [
+              "Pantai Kasih – Azmah Nordin",
+              "Di Sebalik Dinara – Dayang Noor",
+              "Jendela Menghadap Jalan – Ruhaini Matdarin",
+              "Leftenan Adnan Wira Bangsa – Abdul Latip Talib"
+            ]
+          },
+          {
+            label: "Puisi Tradisional (Antologi Jaket Kulit Kijang dari Istanbul)",
+            type: "PUISI",
+            spCode: "4.1.2",
+            items: ["Syair Bidasari", "Gurindam Dua Belas (Fasal yang Ketiga)"]
+          },
+          {
+            label: "Sajak / Puisi Moden (Antologi Jaket Kulit Kijang dari Istanbul)",
+            type: "PUISI",
+            spCode: "4.1.2",
+            items: ["Sang Gembala Kuda", "Aku Membaca Lagi", "www.sibermerdeka.com.my", "Gelanggang"]
+          },
+          {
+            label: "Prosa Tradisional (Antologi Jaket Kulit Kijang dari Istanbul)",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: ["Kepimpinan Melalui Teladan"]
+          },
+          {
+            label: "Cerpen (Antologi Jaket Kulit Kijang dari Istanbul)",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: ["Kaduk, Ayam dan Raja", "Munsyi", "Jaket Kulit Kijang dari Istanbul"]
+          },
+          {
+            label: "Drama (Antologi Jaket Kulit Kijang dari Istanbul)",
+            type: "PROSA",
+            spCode: "4.1.1",
+            items: ["Berkhidmat untuk Negara"]
+          }
+        ]
+      }
+    };
+
+    function refreshKomsasSeniSelector(tingkatan) {
+      const box = document.getElementById('komsas-seni-box');
+      const sel = document.getElementById('input-komsas-seni');
+      const preview = document.getElementById('komsas-seni-preview');
+      const clearBtn = document.getElementById('btn-komsas-clear');
+      if (!box || !sel) return;
+
+      const data = KOMSAS_SENI_BAHASA_DB[tingkatan];
+      sel.innerHTML = '';
+      if (!data) {
+        box.classList.add('hidden');
+        if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = `-- Pilih Karya Novel / Antologi ${data.antologi} (${tingkatan}) --`;
+      sel.appendChild(defOpt);
+
+      data.groups.forEach((grp, gIdx) => {
+        const og = document.createElement('optgroup');
+        og.label = grp.label;
+        grp.items.forEach((title, iIdx) => {
+          const opt = document.createElement('option');
+          opt.value = `${gIdx}:${iIdx}`;
+          opt.textContent = title;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
+      });
+
+      if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
+    function onKomsasSeniSelectChange(val) {
+      const tingkatan = document.getElementById('input-tingkatan')?.value || 'Tingkatan 4';
+      const data = KOMSAS_SENI_BAHASA_DB[tingkatan];
+      const preview = document.getElementById('komsas-seni-preview');
+      const clearBtn = document.getElementById('btn-komsas-clear');
+
+      if (!data || !val || !val.includes(':')) {
+        if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+        if (clearBtn) clearBtn.classList.add('hidden');
+        return;
+      }
+
+      const [gIdx, iIdx] = val.split(':').map(Number);
+      const grp = data.groups[gIdx];
+      const itemTitle = grp?.items?.[iIdx];
+      if (!grp || !itemTitle) return;
+
+      const shortGenre = grp.label.split(' (')[0].replace(` ${tingkatan}`, '');
+      const tajukEl = document.getElementById('input-tajuk');
+      if (tajukEl) {
+        tajukEl.value = `Aspek Seni Bahasa (${shortGenre}): ${itemTitle}`;
+      }
+
+      // Pilih 4.0 Aspek Seni Bahasa & SP padanan (4.1.1 Prosa / 4.1.2 Puisi) secara automatik
+      const matched = findSkillAndSKForSP(tingkatan, grp.spCode);
+      if (matched) {
+        const skill1El = document.getElementById('input-kemahiran');
+        if (skill1El) skill1El.value = matched.skillKey;
+        populateSKAndSPForSlot(1, tingkatan, matched.skillKey, matched.skCode, matched.spCode);
+        updateSKSPPreviewsAndBadge();
+      }
+
+      if (clearBtn) clearBtn.classList.remove('hidden');
+      if (preview) {
+        preview.innerHTML = `<span class="font-bold text-amber-800 dark:text-amber-300">🎭 ${escapeHtml(shortGenre)}:</span> <strong>${escapeHtml(itemTitle)}</strong><br><span class="text-[10.5px] text-tealbrand dark:text-mintbrand font-semibold">✨ Dipadankan ke 4.0 Aspek Seni Bahasa → SP ${escapeHtml(grp.spCode)} (${grp.type === 'PUISI' ? 'Karya Puisi' : 'Karya Prosa'})</span>`;
+        preview.classList.remove('hidden');
+      }
+
+      if (typeof generateRPH === 'function') generateRPH(true);
+    }
+
+    function clearKomsasSeniSelection() {
+      const sel = document.getElementById('input-komsas-seni');
+      const preview = document.getElementById('komsas-seni-preview');
+      const clearBtn = document.getElementById('btn-komsas-clear');
+      if (sel) sel.value = '';
+      if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
+      if (clearBtn) clearBtn.classList.add('hidden');
     }
 
     function getActiveBukuTeksContext() {
