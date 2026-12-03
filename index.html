@@ -639,17 +639,17 @@
                 </label>
                 <button type="button" id="btn-bt-clear" onclick="clearBukuTeksSelection()" class="hidden text-[10px] font-semibold text-slate-500 hover:text-rose-600">Reset Halaman</button>
               </div>
-              <div class="grid grid-cols-12 gap-2">
-                <div class="col-span-4 sm:col-span-3">
-                  <input type="number" id="input-bt-page" min="1" max="265" placeholder="m/s (cth: 15)" oninput="onBukuTeksPageInput(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-tealbrand" />
-                </div>
-                <div class="col-span-8 sm:col-span-9">
-                  <select id="input-bt-select" onchange="onBukuTeksSelectChange(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-tealbrand">
-                    <option value="">-- Pilih Halaman Buku Teks (Pilihan) --</option>
-                  </select>
-                </div>
+              <div class="flex items-center gap-2">
+                <input type="number" id="input-bt-page" min="1" max="265" placeholder="Dari m/s (cth: 6)" oninput="onBukuTeksRangeInput()" class="w-1/2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-tealbrand" />
+                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">hingga</span>
+                <input type="number" id="input-bt-page-end" min="1" max="265" placeholder="Hingga m/s (cth: 7)" oninput="onBukuTeksRangeInput()" class="w-1/2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-tealbrand" />
               </div>
-              <div id="bt-page-preview" class="hidden text-[11px] leading-snug text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-navy-900/70 rounded-lg px-2.5 py-1.5 border border-slate-200/80 dark:border-slate-700"></div>
+              <div>
+                <select id="input-bt-select" onchange="onBukuTeksSelectChange(this.value)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-tealbrand">
+                  <option value="">-- Pilih Halaman Buku Teks (Pilihan) --</option>
+                </select>
+              </div>
+              <div id="bt-page-preview" class="hidden text-[11px] leading-snug text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-navy-900/70 rounded-lg px-2.5 py-2 border border-slate-200/80 dark:border-slate-700 space-y-1"></div>
             </div>
 
             <div>
@@ -4380,6 +4380,7 @@
     function refreshBukuTeksPageSelector(tingkatan) {
       const sel = document.getElementById('input-bt-select');
       const inp = document.getElementById('input-bt-page');
+      const inpEnd = document.getElementById('input-bt-page-end');
       const preview = document.getElementById('bt-page-preview');
       const clearBtn = document.getElementById('btn-bt-clear');
       if (!sel || !inp) return;
@@ -4394,6 +4395,7 @@
         sel.disabled = true;
         inp.disabled = true;
         inp.value = '';
+        if (inpEnd) { inpEnd.disabled = true; inpEnd.value = ''; }
         window._activeBukuTeksPage = null;
         if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
         if (clearBtn) clearBtn.classList.add('hidden');
@@ -4402,6 +4404,7 @@
 
       sel.disabled = false;
       inp.disabled = false;
+      if (inpEnd) inpEnd.disabled = false;
       const defOpt = document.createElement('option');
       defOpt.value = '';
       defOpt.textContent = `-- Pilih Halaman Buku Teks ${tingkatan} (m/s 1–${Object.keys(db).length}) --`;
@@ -4412,27 +4415,47 @@
         const opt = document.createElement('option');
         opt.value = String(ms);
         const labelTajuk = entry.tajuk ? ` — ${entry.tajuk}` : (entry.tema ? ` — ${entry.tema}` : '');
-        const shortIsi = !labelTajuk && entry.isi ? ` — ${entry.isi.slice(0, 48)}...` : '';
-        opt.textContent = `m/s ${ms}${labelTajuk}${shortIsi}`;
+        const spHint = (entry.sp && entry.sp.length) ? ` [SP ${entry.sp.join(', ')}]` : '';
+        const shortIsi = !labelTajuk && entry.isi ? ` — ${entry.isi.slice(0, 42)}...` : '';
+        opt.textContent = `m/s ${ms}${labelTajuk}${spHint}${shortIsi}`;
         sel.appendChild(opt);
       });
 
       window._activeBukuTeksPage = null;
       inp.value = '';
+      if (inpEnd) inpEnd.value = '';
       if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
       if (clearBtn) clearBtn.classList.add('hidden');
     }
 
-    function applyBukuTeksPage(msRaw, fromInput = false) {
+    function findSkillAndSKForSP(tingkatan, spCode) {
+      const formData = CURRICULUM_DB?.[tingkatan];
+      if (!formData || !formData.skills) return null;
+      const target = String(spCode || '').trim();
+      for (const [skillKey, skillObj] of Object.entries(formData.skills)) {
+        for (const group of (skillObj.groups || [])) {
+          for (const spObj of (group.sp || [])) {
+            if (String(spObj.code || '').trim() === target) {
+              return { skillKey, skCode: group.skCode, spCode: spObj.code, spDesc: spObj.desc };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function applyBukuTeksRange(msStartRaw, msEndRaw = '', fromInput = false) {
       const tingkatan = document.getElementById('input-tingkatan')?.value || 'Tingkatan 4';
       const db = (typeof window.BUKU_TEKS_DB === 'object' && window.BUKU_TEKS_DB) ? window.BUKU_TEKS_DB[tingkatan] : null;
       const sel = document.getElementById('input-bt-select');
       const inp = document.getElementById('input-bt-page');
+      const inpEnd = document.getElementById('input-bt-page-end');
       const preview = document.getElementById('bt-page-preview');
       const clearBtn = document.getElementById('btn-bt-clear');
-      const ms = parseInt(msRaw, 10);
+      const msStart = parseInt(msStartRaw, 10);
+      let msEnd = parseInt(msEndRaw, 10);
 
-      if (!db || !ms || !db[ms]) {
+      if (!db || !msStart || !db[msStart]) {
         window._activeBukuTeksPage = null;
         if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
         if (clearBtn) clearBtn.classList.add('hidden');
@@ -4440,32 +4463,88 @@
         return;
       }
 
-      const entry = db[ms];
-      window._activeBukuTeksPage = { ...entry, tingkatan };
-      if (inp && !fromInput) inp.value = String(ms);
-      if (sel) sel.value = String(ms);
+      if (!msEnd || msEnd < msStart) msEnd = msStart;
+      if (msEnd - msStart > 10) msEnd = msStart + 10; // Had munasabah julat halaman
+
+      const entries = [];
+      for (let p = msStart; p <= msEnd; p++) {
+        if (db[p]) entries.push(db[p]);
+      }
+
+      const msLabel = msEnd > msStart ? `${msStart} hingga ${msEnd}` : `${msStart}`;
+      const tajukFound = (entries.find(e => e.tajuk)?.tajuk || '').trim();
+      const temaFound = (entries.find(e => e.tema)?.tema || '').trim();
+      const uniqueSPs = Array.from(new Set(entries.flatMap(e => Array.isArray(e.sp) ? e.sp : [])));
+      const combinedIsi = entries
+        .map(e => (e.isi ? (msEnd > msStart ? `[m/s ${e.ms}] ${e.isi}` : e.isi) : ''))
+        .filter(Boolean)
+        .join(' | ');
+
+      window._activeBukuTeksPage = {
+        ms: msStart,
+        msEnd,
+        msLabel,
+        tingkatan,
+        tajuk: tajukFound,
+        tema: temaFound,
+        sp: uniqueSPs,
+        isi: combinedIsi
+      };
+
+      if (inp && !fromInput) inp.value = String(msStart);
+      if (inpEnd && !fromInput && msEnd === msStart) inpEnd.value = '';
+      if (sel) sel.value = String(msStart);
       if (clearBtn) clearBtn.classList.remove('hidden');
 
-      // Kemas kini Tajuk jika halaman mempunyai tajuk buku teks
+      // Kemas kini Tajuk secara automatik
       const tajukEl = document.getElementById('input-tajuk');
       if (tajukEl) {
-        const autoTitle = entry.tajuk
-          ? `${entry.tajuk} (Buku Teks m/s ${ms})`
-          : `Aktiviti Buku Teks ${tingkatan} (m/s ${ms})`;
-        tajukEl.value = autoTitle;
+        tajukEl.value = tajukFound
+          ? `${tajukFound} (Buku Teks m/s ${msLabel})`
+          : `Aktiviti Buku Teks ${tingkatan} (m/s ${msLabel})`;
       }
 
       // Padankan Tema KSSM secara automatik jika ditemui
       const temaSel = document.getElementById('input-tema');
-      if (temaSel && entry.tema) {
-        const temaClean = entry.tema.replace(/^TEMA\s+\d+\s*:\s*/i, '').trim().toLowerCase();
+      if (temaSel && temaFound) {
+        const temaClean = temaFound.replace(/^TEMA\s+\d+\s*:\s*/i, '').trim().toLowerCase();
         const matchOpt = Array.from(temaSel.options).find(o => o.value.toLowerCase().includes(temaClean) || temaClean.includes(o.value.toLowerCase()));
         if (matchOpt) temaSel.value = matchOpt.value;
       }
 
+      // Analisis & pilih SP yang dicadangkan oleh buku teks secara automatik
+      const matchedSPs = uniqueSPs.map(code => findSkillAndSKForSP(tingkatan, code)).filter(Boolean);
+      if (matchedSPs.length > 0) {
+        const sp1 = matchedSPs[0];
+        const skill1El = document.getElementById('input-kemahiran');
+        if (skill1El) skill1El.value = sp1.skillKey;
+        populateSKAndSPForSlot(1, tingkatan, sp1.skillKey, sp1.skCode, sp1.spCode);
+
+        const toggleEl = document.getElementById('toggle-second-sksp');
+        const fields2 = document.getElementById('second-sksp-fields');
+        if (matchedSPs.length > 1) {
+          const sp2 = matchedSPs[1];
+          if (toggleEl) toggleEl.checked = true;
+          if (fields2) fields2.classList.remove('hidden');
+          const skill2El = document.getElementById('input-kemahiran-2');
+          if (skill2El) skill2El.value = sp2.skillKey;
+          populateSKAndSPForSlot(2, tingkatan, sp2.skillKey, sp2.skCode, sp2.spCode);
+        } else {
+          if (toggleEl) toggleEl.checked = false;
+          if (fields2) fields2.classList.add('hidden');
+        }
+        updateSKSPPreviewsAndBadge();
+      }
+
       if (preview) {
-        const spInfo = (entry.sp && entry.sp.length) ? ` • SP: ${entry.sp.join(', ')}` : '';
-        preview.innerHTML = `<span class="font-bold text-tealbrand dark:text-mintbrand">m/s ${ms}</span>${entry.tajuk ? ` • <strong>${escapeHtml(entry.tajuk)}</strong>` : ''}${spInfo}<br><span class="text-slate-500 dark:text-slate-400">${escapeHtml((entry.isi || '').slice(0, 165))}...</span>`;
+        const spHtml = matchedSPs.length > 0
+          ? `<div class="text-[10.5px] font-semibold text-navy dark:text-mintbrand bg-tealbrand/10 dark:bg-mintbrand/10 border border-tealbrand/25 rounded-md px-2 py-1">✨ <strong>SP Buku Teks Dikesan &amp; Dipilih:</strong> ${matchedSPs.map(m => `${escapeHtml(m.spCode)} (${escapeHtml(m.spDesc.slice(0, 85))}${m.spDesc.length > 85 ? '...' : ''})`).join(' &bull; ')}</div>`
+          : `<div class="text-[10px] text-slate-500 dark:text-slate-400">Tiada kod SP bercetak dikesan pada halaman ini (anda boleh pilih SP secara manual atau masukkan julat halaman seperti 6 hingga 7).</div>`;
+        preview.innerHTML = `
+          <div><span class="font-bold text-tealbrand dark:text-mintbrand">m/s ${escapeHtml(msLabel)}</span>${tajukFound ? ` &bull; <strong>${escapeHtml(tajukFound)}</strong>` : ''}</div>
+          ${spHtml}
+          <div class="text-slate-500 dark:text-slate-400">${escapeHtml(combinedIsi.slice(0, 190))}${combinedIsi.length > 190 ? '...' : ''}</div>
+        `;
         preview.classList.remove('hidden');
       }
 
@@ -4473,21 +4552,27 @@
     }
 
     function onBukuTeksSelectChange(val) {
-      applyBukuTeksPage(val, false);
+      const inpEnd = document.getElementById('input-bt-page-end');
+      if (inpEnd) inpEnd.value = '';
+      applyBukuTeksRange(val, '', false);
     }
 
-    function onBukuTeksPageInput(val) {
-      applyBukuTeksPage(val, true);
+    function onBukuTeksRangeInput() {
+      const startVal = document.getElementById('input-bt-page')?.value || '';
+      const endVal = document.getElementById('input-bt-page-end')?.value || '';
+      applyBukuTeksRange(startVal, endVal, true);
     }
 
     function clearBukuTeksSelection() {
       const sel = document.getElementById('input-bt-select');
       const inp = document.getElementById('input-bt-page');
+      const inpEnd = document.getElementById('input-bt-page-end');
       const preview = document.getElementById('bt-page-preview');
       const clearBtn = document.getElementById('btn-bt-clear');
       window._activeBukuTeksPage = null;
       if (sel) sel.value = '';
       if (inp) inp.value = '';
+      if (inpEnd) inpEnd.value = '';
       if (preview) { preview.classList.add('hidden'); preview.textContent = ''; }
       if (clearBtn) clearBtn.classList.add('hidden');
       if (typeof generateRPH === 'function') generateRPH(true);
