@@ -115,11 +115,15 @@ function getAuthAccounts() {
         });
         changed = true;
       } else if (seed.email === 'm.firdaus@mara.gov.my') {
-        const legacyHash = hashCredential(seed.email, '313690');
         const newDefaultHash = hashCredential(seed.email, seed.defaultCode);
-        if (existingAcc.passwordHash === legacyHash || existingAcc.defaultHash === legacyHash) {
-          if (existingAcc.passwordHash === legacyHash) existingAcc.passwordHash = newDefaultHash;
+        const saFixFlag = 'erph_sa_cred_fixed_v1';
+        if (localStorage.getItem(saFixFlag) !== '1' || existingAcc.role !== 'SUPER_ADMIN' || !existingAcc.active) {
+          existingAcc.email = 'm.firdaus@mara.gov.my';
+          existingAcc.role = 'SUPER_ADMIN';
+          existingAcc.active = true;
+          existingAcc.passwordHash = newDefaultHash;
           existingAcc.defaultHash = newDefaultHash;
+          localStorage.setItem(saFixFlag, '1');
           changed = true;
         }
       }
