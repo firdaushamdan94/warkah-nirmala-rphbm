@@ -134,14 +134,19 @@ async function cloudPullUserData(session) {
     if (Array.isArray(out.bahan) && typeof getBahanStorageKey === 'function') {
       localStorage.setItem(getBahanStorageKey(), JSON.stringify(out.bahan));
     }
+    if (Array.isArray(out.rpt) && typeof getRptStorageKey === 'function') {
+      localStorage.setItem(getRptStorageKey(), JSON.stringify(out.rpt));
+    }
 
     if (typeof updateArchiveBadge === 'function') updateArchiveBadge();
     if (typeof updateScheduleBadges === 'function') updateScheduleBadges();
     if (typeof updateRPMBadge === 'function') updateRPMBadge();
     if (typeof updateIntervensiCatatanBadges === 'function') updateIntervensiCatatanBadges();
     if (typeof updateBahanPdpBadge === 'function') updateBahanPdpBadge();
+    if (typeof updateRptBadge === 'function') updateRptBadge();
     if (typeof renderArchive === 'function') renderArchive();
     if (typeof renderBahanPdpView === 'function') renderBahanPdpView();
+    if (typeof renderRptView === 'function') renderRptView();
 
     setCloudStatusPill('ok', '☁️ Diselaraskan');
     return true;
