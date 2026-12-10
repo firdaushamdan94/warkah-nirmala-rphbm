@@ -398,6 +398,19 @@
           </table>
         </div>
 
+        <!-- Sambungan Storan Awan (Google Sheets & Google Drive) -->
+        <div class="p-4 rounded-xl bg-tealbrand/5 dark:bg-navy-800/70 border border-tealbrand/25 dark:border-slate-700 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-navy dark:text-mintbrand uppercase tracking-wide">☁️ Storan Awan (Google Sheets &amp; Google Drive)</div>
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">Penyelarasan automatik merentas semua peranti</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="sa-cloud-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs font-mono" />
+            <button type="button" onclick="saveCloudWebAppUrlFromAdmin()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-tealbrand hover:bg-tealbrand-600 text-white shrink-0">Simpan &amp; Uji Sambungan</button>
+          </div>
+          <div id="sa-cloud-status-msg" class="text-[11px] text-slate-600 dark:text-slate-300"></div>
+        </div>
+
         <!-- Log Aktiviti Log Masuk -->
         <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-navy-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
           <div class="text-xs font-bold text-navy dark:text-white uppercase tracking-wide">Rekod Aktiviti Log Masuk Terkini</div>
@@ -424,6 +437,7 @@
       </div>
 
       <div class="order-2 xl:order-3 flex items-center gap-1.5 2xl:gap-2 shrink-0">
+        <span id="cloud-sync-pill" class="hidden" title="Status penyelarasan awan Google Sheets & Drive">☁️ Storan Tempatan</span>
         <button id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Tukar Mod Tema" class="shrink-0 p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-navy-800 dark:hover:bg-navy-700 text-slate-700 dark:text-mintbrand border border-slate-200/70 dark:border-slate-700 transition-all">
           <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
@@ -5229,6 +5243,7 @@ ${refleksi}`;
       if (!sess || !sess.id) return;
       localStorage.setItem(getArchiveStorageKey(sess.id), JSON.stringify(records));
       updateArchiveBadge();
+      if (typeof cloudSyncBucket === 'function') cloudSyncBucket('archive', records);
     }
 
     function updateArchiveBadge() {
@@ -5784,8 +5799,9 @@ ${refleksi}`;
   <script src="js/pak21-bank.js?v=1"></script>
   <script src="js/schedule-weekly.js?v=7"></script>
   <script src="js/intervensi-catatan.js?v=4"></script>
-  <script src="js/auth-accounts.js?v=4"></script>
+  <script src="js/cloud-sync.js?v=2"></script>
+  <script src="js/auth-accounts.js?v=5"></script>
   <script src="js/ai-assistant-suite.js?v=1"></script>
-  <script src="js/bahan-pdp.js?v=2"></script>
+  <script src="js/bahan-pdp.js?v=3"></script>
 </body>
 </html>
