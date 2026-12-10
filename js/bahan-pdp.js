@@ -28,6 +28,7 @@ function saveBahanPdpList(list) {
   try {
     localStorage.setItem(getBahanStorageKey(), JSON.stringify(list));
     updateBahanPdpBadge();
+    if (typeof cloudSyncBucket === 'function') cloudSyncBucket('bahan', list);
     return true;
   } catch {
     if (typeof showToast === 'function') {
@@ -84,7 +85,7 @@ function onBahanFileSelected(input) {
   reader.readAsDataURL(file);
 }
 
-function addBahanPdpItem() {
+async function addBahanPdpItem() {
   const tajuk = document.getElementById('bahan-tajuk')?.value.trim() || '';
   const tingkatan = document.getElementById('bahan-tingkatan')?.value || 'Semua Tingkatan';
   const kategori = document.getElementById('bahan-kategori')?.value || 'Lembaran Kerja';
@@ -105,13 +106,28 @@ function addBahanPdpItem() {
     normalizedUrl = 'https://' + normalizedUrl;
   }
 
+  let savedFileMeta = pendingBahanFile ? { ...pendingBahanFile } : null;
+  if (pendingBahanFile && typeof cloudUploadFileToDrive === 'function' && typeof getCloudWebAppUrl === 'function' && getCloudWebAppUrl()) {
+    const driveRes = await cloudUploadFileToDrive(pendingBahanFile);
+    if (driveRes && driveRes.driveUrl) {
+      normalizedUrl = normalizedUrl || driveRes.driveUrl;
+      savedFileMeta = {
+        name: pendingBahanFile.name,
+        type: pendingBahanFile.type,
+        size: pendingBahanFile.size,
+        driveUrl: driveRes.driveUrl,
+        downloadUrl: driveRes.downloadUrl
+      };
+    }
+  }
+
   const item = {
     id: 'BHN-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
     tajuk,
     tingkatan,
     kategori,
     url: normalizedUrl,
-    file: pendingBahanFile ? { ...pendingBahanFile } : null,
+    file: savedFileMeta,
     catatan,
     savedAt: new Date().toLocaleString('ms-MY')
   };
@@ -207,10 +223,10 @@ function renderBahanPdpView() {
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
       ${list.map(it => {
         const icon = katIcon[it.kategori] || '📎';
-        const isImg = it.file && /^image\//i.test(it.file.type || '');
-        const actionLink = it.file
+        const isImg = it.file && it.file.dataUrl && /^image\//i.test(it.file.type || '');
+        const actionLink = (it.file && it.file.dataUrl)
           ? `<a href="${it.file.dataUrl}" download="${escapeHtml(it.file.name)}" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-tealbrand hover:bg-tealbrand-600 text-white transition">⬇ Muat Turun</a>`
-          : (it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-tealbrand hover:bg-tealbrand-600 text-white transition">↗ Buka Pautan</a>` : '');
+          : (it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-tealbrand hover:bg-tealbrand-600 text-white transition">↗ Buka di Google Drive / Pautan</a>` : '');
         return `
           <article class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between gap-3">
             <div class="space-y-2">

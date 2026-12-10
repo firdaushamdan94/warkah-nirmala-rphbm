@@ -81,6 +81,7 @@ function saveTeacherIntervensiList(list) {
   map[guru] = list;
   saveStoreMap(INTERVENSI_STORAGE_KEY, map);
   updateIntervensiCatatanBadges();
+  if (typeof cloudSyncBucket === 'function') cloudSyncBucket('intervensi', list);
 }
 
 function getTeacherCatatanList() {
@@ -95,6 +96,7 @@ function saveTeacherCatatanList(list) {
   map[guru] = list;
   saveStoreMap(CATATAN_STORAGE_KEY, map);
   updateIntervensiCatatanBadges();
+  if (typeof cloudSyncBucket === 'function') cloudSyncBucket('catatan', list);
 }
 
 function updateIntervensiCatatanBadges() {

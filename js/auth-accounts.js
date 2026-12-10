@@ -298,6 +298,9 @@ function applyAuthRoleAccess(session) {
   if (typeof renderArchive === 'function') {
     renderArchive();
   }
+  if (typeof cloudPullUserData === 'function') {
+    cloudPullUserData(session);
+  }
 }
 
 function handleLoginSubmit(event) {
@@ -515,6 +518,11 @@ function renderSuperAdminPanel() {
   const auditEl = document.getElementById('sa-audit-list');
   const statsEl = document.getElementById('sa-stats-bar');
   if (!tbody) return;
+
+  const cloudInp = document.getElementById('sa-cloud-url-input');
+  if (cloudInp && typeof getCloudWebAppUrl === 'function') {
+    cloudInp.value = getCloudWebAppUrl();
+  }
 
   const sess = getCurrentAuthSession();
   const accounts = getAuthAccounts();

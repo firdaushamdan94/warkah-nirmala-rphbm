@@ -151,6 +151,7 @@ function saveTeacherSchedule(scheduleObj, teacherName = null) {
   localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(store));
   updateScheduleBadges();
   renderDailySlotPicker();
+  if (typeof cloudSyncBucket === 'function') cloudSyncBucket('schedule', store[guru]);
 }
 
 function sortSlots(slots) {
