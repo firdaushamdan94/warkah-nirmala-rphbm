@@ -294,6 +294,7 @@ function applyAuthRoleAccess(session) {
   }
 
   if (typeof updateArchiveBadge === 'function') updateArchiveBadge();
+  if (typeof updateBahanPdpBadge === 'function') updateBahanPdpBadge();
   if (typeof renderArchive === 'function') {
     renderArchive();
   }
@@ -393,6 +394,7 @@ function logoutAuthUser() {
   if (typeof updateRPMBadge === 'function') updateRPMBadge();
   if (typeof updateScheduleBadges === 'function') updateScheduleBadges();
   if (typeof updateIntervensiCatatanBadges === 'function') updateIntervensiCatatanBadges();
+  if (typeof updateBahanPdpBadge === 'function') updateBahanPdpBadge();
   const emailEl = document.getElementById('auth-email');
   if (emailEl) emailEl.focus();
   if (typeof showToast === 'function') showToast('Anda telah berjaya log keluar.');
