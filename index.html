@@ -483,6 +483,11 @@
           <span>RPM</span>
           <span id="rpm-count-badge" class="px-1 py-0 text-[9.5px] rounded-full bg-tealbrand/15 text-tealbrand dark:bg-mintbrand/15 dark:text-mintbrand font-bold">0</span>
         </button>
+        <button id="tab-rpt-btn" onclick="switchView('rpt')" class="whitespace-nowrap shrink-0 px-1.5 2xl:px-2.5 py-2 xl:py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-navy dark:hover:text-white flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l2 2 4-4"/></svg>
+          <span>RPT</span>
+          <span id="rpt-count-badge" class="px-1 py-0 text-[9.5px] rounded-full bg-navy/10 dark:bg-white/15 font-bold">0</span>
+        </button>
         <button id="tab-catatan-btn" onclick="switchView('catatan')" class="whitespace-nowrap shrink-0 px-1.5 2xl:px-2.5 py-2 xl:py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-navy dark:hover:text-white flex items-center gap-1">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
           <span>CKM</span>
@@ -1637,6 +1642,76 @@
 
       <!-- Pratonton Dokumen Rasmi Catatan Mingguan -->
       <div id="catatan-print-wrapper" class="space-y-6"></div>
+    </div>
+
+    <!-- ==================== VIEW 3B: RPT MENGIKUT TINGKATAN ==================== -->
+    <div id="view-rpt" class="hidden space-y-6">
+      <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-navy dark:text-white">🗓️ Rancangan Pengajaran Tahunan (RPT)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Susun, simpan dan capai RPT mengikut Tingkatan 1 hingga Tingkatan 5 (pautan Google Drive atau fail RPT terus ke ID anda).</p>
+          </div>
+        </div>
+
+        <div id="rpt-tingkatan-pills" class="flex flex-wrap items-center gap-2"></div>
+
+        <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-navy-800/60 border border-slate-200/80 dark:border-slate-700 space-y-3">
+          <div class="text-xs font-bold text-navy dark:text-mintbrand uppercase tracking-wide">+ Tambah Item RPT Mengikut Tingkatan</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Tingkatan</label>
+              <select id="rpt-tingkatan" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs font-semibold">
+                <option value="Tingkatan 1">Tingkatan 1 (KP2027)</option>
+                <option value="Tingkatan 2">Tingkatan 2 (KSSM)</option>
+                <option value="Tingkatan 3">Tingkatan 3 (KSSM)</option>
+                <option value="Tingkatan 4">Tingkatan 4 (KSSM)</option>
+                <option value="Tingkatan 5">Tingkatan 5 (KSSM)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Minggu / Tempoh</label>
+              <input type="text" id="rpt-minggu" placeholder="cth: Minggu 1–4 / Tahunan" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Tajuk / Unit / Dokumen RPT</label>
+              <input type="text" id="rpt-tajuk" placeholder="cth: RPT Bahasa Melayu Tingkatan 2 (2027) — Unit 1" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">SK &amp; SP Berkaitan (Pilihan)</label>
+              <input type="text" id="rpt-sksp" placeholder="cth: SK 1.1, 2.2 • SP 1.1.1, 2.2.1" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Pautan Google Drive / URL RPT</label>
+              <input type="url" id="rpt-url" placeholder="https://drive.google.com/..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Atau Muat Naik Fail RPT (PDF/Word/Excel ≤ 2MB)</label>
+              <input type="file" id="rpt-file" onchange="onRptFileSelected(this)" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg" class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-tealbrand/15 file:text-tealbrand hover:file:bg-tealbrand/25" />
+              <div id="rpt-file-info" class="text-[10.5px] text-slate-500 mt-1">Tiada fail dipilih (maks. 2MB).</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 items-end">
+            <div class="md:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Catatan / Fokus Pengajaran (Pilihan)</label>
+              <input type="text" id="rpt-catatan" placeholder="cth: Merangkumi Tema Kesihatan & Kebersihan serta aktiviti PAK-21" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs" />
+            </div>
+            <button type="button" onclick="addRptItem()" class="py-2 px-4 rounded-xl text-xs font-bold bg-gradient-to-r from-navy to-tealbrand text-white shadow-sm">
+              + Simpan Item RPT
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <input type="text" id="rpt-search" oninput="renderRptView()" placeholder="Cari RPT mengikut tingkatan, minggu, tajuk atau SK/SP..." class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-tealbrand" />
+        </div>
+      </div>
+
+      <div id="rpt-list-container"></div>
     </div>
 
     <!-- ==================== VIEW 6B: BAHAN PdP GURU ==================== -->
@@ -3622,6 +3697,7 @@
         schedule: document.getElementById('view-schedule'),
         weekly: document.getElementById('view-weekly'),
         rpm: document.getElementById('view-rpm'),
+        rpt: document.getElementById('view-rpt'),
         intervensi: document.getElementById('view-intervensi'),
         catatan: document.getElementById('view-catatan'),
         bahan: document.getElementById('view-bahan'),
@@ -3632,6 +3708,7 @@
         schedule: document.getElementById('tab-schedule-btn'),
         weekly: document.getElementById('tab-weekly-btn'),
         rpm: document.getElementById('tab-rpm-btn'),
+        rpt: document.getElementById('tab-rpt-btn'),
         intervensi: document.getElementById('tab-intervensi-btn'),
         catatan: document.getElementById('tab-catatan-btn'),
         bahan: document.getElementById('tab-bahan-btn'),
@@ -3651,6 +3728,7 @@
         if (viewName === 'schedule' && typeof renderScheduleView === 'function') renderScheduleView();
         if (viewName === 'weekly' && typeof renderWeeklyPlanner === 'function') renderWeeklyPlanner();
         if (viewName === 'rpm' && typeof renderRPMView === 'function') renderRPMView();
+        if (viewName === 'rpt' && typeof renderRptView === 'function') renderRptView();
         if (viewName === 'intervensi' && typeof renderIntervensiView === 'function') renderIntervensiView();
         if (viewName === 'catatan' && typeof renderCatatanView === 'function') renderCatatanView();
         if (viewName === 'bahan' && typeof renderBahanPdpView === 'function') renderBahanPdpView();
@@ -5797,5 +5875,6 @@ ${refleksi}`;
   <script src="js/auth-accounts.js?v=6"></script>
   <script src="js/ai-assistant-suite.js?v=1"></script>
   <script src="js/bahan-pdp.js?v=3"></script>
+  <script src="js/rpt-manager.js?v=1"></script>
 </body>
 </html>
