@@ -338,7 +338,7 @@ function renderPendingIntervensiImages() {
       <img src="${im.dataUrl}" alt="${escapeHtml(im.name)}" class="w-full h-24 object-cover" />
       <button type="button" onclick="removePendingIntervensiImage('${im.id}')" title="Buang gambar" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button>
       <div class="px-2 py-1 text-[10px] flex items-center justify-between gap-1 text-slate-600 dark:text-slate-300">
-        <span class="truncate font-semibold">${idx + 1}. ${escapeHtml(im.name)}</span>
+        <span class="whitespace-normal break-words font-semibold">${idx + 1}. ${escapeHtml(im.name)}</span>
         <span class="shrink-0 text-tealbrand font-bold">${escapeHtml(im.sizeLabel)}</span>
       </div>
     </div>
@@ -548,7 +548,7 @@ function renderIntervensiView() {
                 ${it.images.slice(0, MAX_INT_IMAGES).map((im, iIdx) => `
                   <figure class="rounded-lg border border-slate-300 bg-white overflow-hidden">
                     <img src="${im.dataUrl}" alt="${escapeHtml(im.name)}" width="240" class="w-full h-36 object-cover" />
-                    <figcaption class="px-2 py-1 text-[10px] text-slate-600 font-medium border-t border-slate-200 truncate" contenteditable="true">
+                    <figcaption class="px-2 py-1 text-[10px] text-slate-600 font-medium border-t border-slate-200 whitespace-normal break-words" contenteditable="true">
                       Gambar ${iIdx + 1}: ${escapeHtml(im.name)}
                     </figcaption>
                   </figure>

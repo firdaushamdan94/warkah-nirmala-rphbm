@@ -25,8 +25,7 @@ function summarizeSpFocus(spObj) {
   const desc = String(spObj.desc || '').trim();
   if (!desc) return spObj.code ? `SP ${spObj.code}` : '';
   const clean = desc.replace(/\.$/, '');
-  const shortDesc = clean.length > 115 ? clean.slice(0, 112).replace(/\s+\S*$/, '') + '...' : clean;
-  return spObj.code ? `<strong>${escapeHtml(spObj.code)}</strong> (${escapeHtml(shortDesc)})` : escapeHtml(shortDesc);
+  return spObj.code ? `<strong>${escapeHtml(spObj.code)}</strong> (${escapeHtml(clean)})` : escapeHtml(clean);
 }
 
 function resolve5P1RProfile(objType, skList, spList) {

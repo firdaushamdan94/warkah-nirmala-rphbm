@@ -222,7 +222,7 @@ function renderRptCardHtml(it) {
         <h4 class="font-display font-bold text-sm text-navy dark:text-white leading-snug">${escapeHtml(it.tajuk)}</h4>
         ${it.sksp ? `<div class="text-[11px] font-semibold text-tealbrand dark:text-mintbrand bg-tealbrand/5 dark:bg-tealbrand/10 px-2.5 py-1 rounded-lg border border-tealbrand/15">SK / SP: ${escapeHtml(it.sksp)}</div>` : ''}
         ${it.catatan ? `<p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(it.catatan)}</p>` : ''}
-        ${it.url ? `<div class="text-[10.5px] font-mono text-tealbrand dark:text-mintbrand truncate">${escapeHtml(it.url)}</div>` : ''}
+        ${it.url ? `<div class="text-[10.5px] font-mono text-tealbrand dark:text-mintbrand whitespace-normal break-all">${escapeHtml(it.url)}</div>` : ''}
         ${it.file ? `<div class="text-[10.5px] text-slate-500">Fail: ${escapeHtml(it.file.name)} (${Math.max(1, Math.round((it.file.size || 0) / 1024))} KB)</div>` : ''}
         <div class="text-[10px] text-slate-400">Disimpan: ${escapeHtml(it.savedAt || '-')}</div>
       </div>

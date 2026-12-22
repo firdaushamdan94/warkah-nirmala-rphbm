@@ -91,8 +91,8 @@ function renderAISuiteSidebar() {
       }">
         <span class="text-base leading-none mt-0.5 shrink-0">${t.icon}</span>
         <span class="min-w-0">
-          <span class="block text-xs font-bold leading-tight truncate">${escapeHtml(t.name)}</span>
-          <span class="block text-[10px] ${active ? 'text-mintbrand-100' : 'text-slate-500 dark:text-slate-400'} truncate mt-0.5">${escapeHtml(t.sub)}</span>
+          <span class="block text-xs font-bold leading-tight whitespace-normal break-words">${escapeHtml(t.name)}</span>
+          <span class="block text-[10px] ${active ? 'text-mintbrand-100' : 'text-slate-500 dark:text-slate-400'} whitespace-normal break-words mt-0.5">${escapeHtml(t.sub)}</span>
         </span>
       </button>
     `;
@@ -111,7 +111,7 @@ function renderAISuiteWorkspace() {
       <span class="px-2 py-0.5 rounded-full bg-navy text-white text-[10px] font-bold">${escapeHtml(ctx.tingkatan)} (${escapeHtml(ctx.system)})</span>
       <span class="px-2 py-0.5 rounded-full bg-tealbrand/15 text-tealbrand dark:text-mintbrand text-[10px] font-bold">SP ${escapeHtml(spBadge)}</span>
       <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-200 text-[10px] font-semibold">${ctx.tempoh} Minit</span>
-      <span class="text-[11px] font-semibold text-navy dark:text-slate-200 truncate max-w-md">${escapeHtml(ctx.tajuk)}</span>
+      <span class="text-[11px] font-semibold text-navy dark:text-slate-200 whitespace-normal break-words">${escapeHtml(ctx.tajuk)}</span>
     `;
   }
 

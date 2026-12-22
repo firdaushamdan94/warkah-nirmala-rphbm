@@ -2460,8 +2460,7 @@ function buildWeeklySPOptionsHtml(tingkatan, skillKey) {
   let html = '';
   skillObj.groups.forEach(g => {
     g.sp.forEach(item => {
-      const shortDesc = item.desc.length > 72 ? item.desc.slice(0, 72) + '...' : item.desc;
-      html += `<option value="${escapeHtml(item.code)}" data-skcode="${escapeHtml(g.skCode)}" data-skdesc="${escapeHtml(g.skDesc)}" data-spdesc="${escapeHtml(item.desc)}">SK ${escapeHtml(g.skCode)} | SP ${escapeHtml(item.code)} — ${escapeHtml(shortDesc)}</option>`;
+      html += `<option value="${escapeHtml(item.code)}" data-skcode="${escapeHtml(g.skCode)}" data-skdesc="${escapeHtml(g.skDesc)}" data-spdesc="${escapeHtml(item.desc)}">SK ${escapeHtml(g.skCode)} | SP ${escapeHtml(item.code)} — ${escapeHtml(item.desc)}</option>`;
     });
   });
   return html;
