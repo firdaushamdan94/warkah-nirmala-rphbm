@@ -1740,6 +1740,23 @@ function buildSmart5P1RActivities(opts) {
   if (sp2Short) {
     p4.push(`Gabung jalin ${sp2Short}: Murid turut mengintegrasikan aspek kemahiran kedua ini secara terancang dalam tugasan yang dihasilkan.`);
   }
+  // Suntikan Rumus Teknik Menjawab (Slide T4 & T5 serta penyesuaian Karangan T1–T3)
+  if (profileKey === 'MENULIS_KARANGAN_PROSA' || profileKey === 'MENULIS_MAKLUMAT_ULASAN') {
+    const isLowerForm = /Tingkatan [123]\b/.test(String(opts.tingkatan || ''));
+    const ppNote = isLowerForm
+      ? 'disesuaikan dengan bahan rangsangan Menengah Rendah (120–200 patah perkataan)'
+      : 'mengikut format SPM Bahagian A (150–200 pp) atau Bahagian B (350–500 pp)';
+    p3.push(`<strong>Rumus Penulisan Karangan (JETUHUP &amp; TOHUCOKEP):</strong> Murid dibimbing merangka pendahuluan menggunakan rumus <em>JETUHUP</em> (Jenis, Tuduhan/Isu, Huraian Tema, Persoalan) dan perenggan isi menggunakan rumus <em>TOHUCOKEP</em> (Topik, Huraian, Contoh, Kesan, Penegasan), ${ppNote}.`);
+    p6.unshift(`<strong>Rumus Penutup (KECAHA):</strong> Murid melengkapkan kesimpulan karangan menggunakan kerangka <em>KECAHA</em> (Kesimpulan Keseluruhan, Cadangan, Harapan).`);
+  } else if (profileKey === 'MENULIS_RINGKASAN_RUMUSAN') {
+    p3.push(`<strong>Rumus Rumusan (CHATCC &amp; TECAHA):</strong> Murid mengaplikasikan langkah <em>CHATCC</em> (Circle fokus, Highlight isi semua bahan, Asterisk huraian, Transfer, Count ≤120 pp, Check) serta menutup rumusan dengan rumus <em>TECAHA</em> (Tema, Cadangan, Harapan).`);
+  } else if (profileKey === 'SENI_APRESIASI_SASTERA') {
+    p3.push(`<strong>Rumus Novel &amp; Prosa Klasik (PUPPUL &amp; PGKT):</strong> Murid menghuraikan peristiwa novel dengan rumus <em>PUPPUL</em> (Peristiwa Umum, Perincian Peristiwa, Ulasan) atau memindahkan bahasa klasik kepada Bahasa Melayu Standard dengan rumus <em>PGKT</em> (Penggal, Ganti, Kekal, Tukar).`);
+  } else if (profileKey === 'TATA_IMBUHAN_FRASA_AYAT') {
+    p3.push(`<strong>Teknik Sintaksis (Nota Goreng &amp; Songsang):</strong> Murid mengenal pasti pemisah Subjek-Predikat (<em>itu, ini, ialah, adalah, juga</em>), pola ayat (<em>FN+FN, FN+FK, FN+FA, FN+FS</em>), serta menukar ayat susunan biasa (1-2-3) kepada ayat songsang (213/231/312/321).`);
+  } else if (profileKey === 'TATA_KESALAHAN_BAHASA' || profileKey === 'MENULIS_EDIT_MURNI') {
+    p3.push(`<strong>Teknik Penyuntingan Kertas 2:</strong> Murid menyemak 4 kategori kesalahan utama (Kesalahan Ejaan, Kesalahan Imbuhan, Kesalahan Istilah, dan Kesalahan Bahasa) secara sistematik.`);
+  }
   if (isKP2027 && opts.kp27Meta) {
     const km = opts.kp27Meta;
     if (km.penyerapan) {
