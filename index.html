@@ -990,6 +990,9 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-open-slide-generator" onclick="openSlideGeneratorModal('AUTO')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white transition-all flex items-center gap-1.5 shadow-sm">
+              <span>🎞️ Jana Slide Kreatif</span>
+            </button>
             <button type="button" id="btn-open-ai-suite" onclick="openAISuiteModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-navy to-tealbrand-600 hover:from-navy-700 hover:to-tealbrand-500 text-white transition-all flex items-center gap-1.5 shadow-sm">
               <span>✨ Suite AI (10 Fungsi)</span>
             </button>
@@ -5953,6 +5956,51 @@ ${refleksi}`;
     </div>
   </div>
 
+  <!-- MODAL PENJANA SLIDE KREATIF PdPc & TEKNIK MENJAWAB -->
+  <div id="slide-generator-modal" class="no-print hidden fixed inset-0 z-[88] flex items-center justify-center p-3 sm:p-5 bg-navy-950/80 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-5xl bg-white dark:bg-navy-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-navy via-navy-700 to-tealbrand text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-[0.16em] text-mintbrand">WARKAH NIRMALA • PENJANA SLIDE PdPc KREATIF</div>
+          <h3 class="font-display font-extrabold text-sm sm:text-base">🎞️ Dek Slaid Interaktif &amp; Teknik Menjawab (T1–T5)</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openFullscreenSlidePresenter()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition">🖥️ Bentang Skrin Penuh</button>
+          <button type="button" onclick="downloadCreativeSlideDeckHtml()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-tealbrand hover:bg-tealbrand-600 text-white transition">⬇ Muat Turun Slaid (.html)</button>
+          <button type="button" onclick="closeSlideGeneratorModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white/25 text-white">✕ Tutup</button>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 bg-slate-50 dark:bg-navy-800/70 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="slide-deck-mode" onchange="regenerateSlideDeck()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs font-semibold">
+            <option value="AUTO">Automatik (PdPc RPH + Rumus Berkaitan)</option>
+            <option value="PDPC">Slaid PdPc 5P1R Lengkap Sahaja</option>
+            <option value="KARANGAN">Fokus Teknik Karangan (JETUHUP • TOHUCOKEP • KECAHA)</option>
+            <option value="KERTAS2">Fokus Teknik Kertas 2 (PGKT • PUPPUL • CHATCC)</option>
+          </select>
+          <select id="slide-deck-theme" onchange="onSlideThemeChange(this.value)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs font-semibold">
+            <option value="navy_teal">Tema: Warkah Nirmala (Navy &amp; Teal)</option>
+            <option value="cream_gold">Tema: Klasik Kertas Krim &amp; Emas</option>
+            <option value="emerald_modern">Tema: Zamrud Moden (PAK-21)</option>
+            <option value="indigo_coral">Tema: Akademik MRSM (Indigo &amp; Koral)</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="prevSlide()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 hover:border-tealbrand">◀ Sebelum</button>
+          <span id="slide-counter-label" class="text-xs font-bold text-navy dark:text-mintbrand min-w-[70px] text-center">Slaid 1 / 1</span>
+          <button type="button" onclick="nextSlide()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 hover:border-tealbrand">Seterusnya ▶</button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 space-y-3 bg-slate-100/70 dark:bg-navy-950/60 max-h-[75vh] overflow-y-auto">
+        <div id="slide-stage-preview"></div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 text-center">Tip: Klik mana-mana teks pada slaid di atas untuk sunting terus sebelum membentang atau memuat turun.</div>
+        <div id="slide-thumbs-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL SUITE PEMBANTU AI WARKAH NIRMALA (10-DALAM-1) -->
   <div id="ai-suite-modal" class="no-print hidden fixed inset-0 z-[85] flex items-center justify-center p-4 bg-navy-950/75 backdrop-blur-sm overflow-y-auto">
     <div class="w-full max-w-4xl bg-white dark:bg-navy-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden my-auto">
@@ -5982,5 +6030,6 @@ ${refleksi}`;
   <script src="js/ai-assistant-suite.js?v=1"></script>
   <script src="js/bahan-pdp.js?v=3"></script>
   <script src="js/rpt-manager.js?v=1"></script>
+  <script src="js/slide-generator.js?v=1"></script>
 </body>
 </html>
