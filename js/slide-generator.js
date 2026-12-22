@@ -1,7 +1,6 @@
 // ============================================================================
-// PENJANA SLIDE KREATIF PdPc & TEKNIK MENJAWAB — WARKAH NIRMALA
-// Mengintegrasikan Rumus Slide T4 & T5 (JETUHUP, TOHUCOKEP, KECAHA, PGKT,
-// PUPPUL, CHATCC, TECAHA) serta disesuaikan untuk Tingkatan 1–5.
+// PENJANA SLIDE KREATIF BAHAN PdP (DIOLAH DARIPADA BUKU TEKS) — WARKAH NIRMALA
+// Slaid 1: Tajuk | Slaid 2: SK, SP & Objektif | Slaid 3+: Bahan Buku Teks Kreatif
 // ============================================================================
 
 let activeSlideDeck = [];
@@ -54,19 +53,60 @@ function getSlideRphContext() {
   const guru = document.getElementById('input-guru')?.value.trim() || 'Guru Bahasa Melayu';
   const kelas = document.getElementById('input-kelas')?.value.trim() || '';
   const pairs = (typeof getSelectedSKSPPairs === 'function') ? getSelectedSKSPPairs() : [];
-  const skText = pairs.map(p => `${p.skCode} ${p.skDesc}`).join(' | ') || '-';
-  const spText = pairs.map(p => `${p.spCode} ${p.spDesc}`).join(' | ') || '-';
+  const skList = pairs.map(p => `${p.skCode} — ${p.skDesc}`);
+  const spList = pairs.map(p => `${p.spCode} — ${p.spDesc}`);
   const objText = document.getElementById('doc-objektif')?.innerText.trim() || 'Murid dapat menguasai kemahiran bahasa mengikut SP yang ditetapkan.';
 
-  const rows = Array.from(document.querySelectorAll('#doc-aktiviti-body tr')).map(tr => {
-    const tds = tr.querySelectorAll('td');
-    return {
-      phase: tds[0]?.innerText.trim() || '',
-      body: tds[1]?.innerText.trim() || ''
-    };
-  }).filter(r => r.phase && r.body);
+  // Ambil rujukan buku teks aktif atau cari padanan terbaik daripada BUKU_TEKS_DB
+  let bukuTeks = (window._activeBukuTeksPage && window._activeBukuTeksPage.tingkatan === tingkatan)
+    ? window._activeBukuTeksPage
+    : null;
 
-  return { tingkatan, tema, tajuk, guru, kelas, pairs, skText, spText, objText, rows };
+  if (!bukuTeks && typeof window.BUKU_TEKS_DB === 'object' && window.BUKU_TEKS_DB?.[tingkatan]) {
+    const entries = Object.values(window.BUKU_TEKS_DB[tingkatan]);
+    const targetSp = pairs[0]?.spCode || '';
+    const tajukLow = tajuk.toLowerCase();
+    const temaLow = tema.toLowerCase();
+
+    const matched = entries.find(e => e.tajuk && tajukLow.includes(e.tajuk.toLowerCase()))
+      || entries.find(e => targetSp && Array.isArray(e.sp) && e.sp.includes(targetSp))
+      || entries.find(e => e.tema && (temaLow.includes(e.tema.toLowerCase()) || e.tema.toLowerCase().includes(temaLow)))
+      || entries[1] || entries[0];
+
+    if (matched) {
+      bukuTeks = {
+        ms: matched.ms,
+        msLabel: String(matched.ms),
+        tingkatan,
+        tajuk: matched.tajuk || tajuk,
+        tema: matched.tema || tema,
+        sp: matched.sp || [],
+        isi: matched.isi || ''
+      };
+    }
+  }
+
+  return { tingkatan, tema, tajuk, guru, kelas, pairs, skList, spList, objText, bukuTeks };
+}
+
+function splitTextbookSegments(isiText) {
+  const clean = String(isiText || '').replace(/\[m\/s\s*\d+\]\s*/gi, '').replace(/\s+/g, ' ').trim();
+  if (!clean) return { questions: [], facts: [], tasks: [] };
+
+  const sentences = clean
+    .split(/(?<=[.?!])\s+|\s*\|\s*|\s*\d+\.\s+/)
+    .map(s => s.trim())
+    .filter(s => s.length > 8);
+
+  const questions = sentences.filter(s => /\?$/.test(s) || /^(apakah|bagaimanakah|mengapakah|siapakah|adakah|jelaskan|nyatakan)/i.test(s));
+  const tasks = sentences.filter(s => /^(baca|dengar|tulis|bina|senaraikan|kenal pasti|bincang|berbual|hasilkan|persembahkan|deklamasikan|lafazkan|cari|analisis|lengkapkan|teliti)/i.test(s));
+  const facts = sentences.filter(s => !questions.includes(s) && !tasks.includes(s));
+
+  return {
+    questions: questions.slice(0, 3),
+    facts: (facts.length ? facts : sentences).slice(0, 4),
+    tasks: (tasks.length ? tasks : sentences).slice(0, 4)
+  };
 }
 
 function getKaranganFormulaSlides(ctx) {
@@ -77,8 +117,8 @@ function getKaranganFormulaSlides(ctx) {
 
   return [
     {
-      tag: 'RUMUS PENDAHULUAN',
-      title: 'Formula Pendahuluan: JETUHUP',
+      tag: 'TEKNIK MENJAWAB KARANGAN • PENDAHULUAN',
+      title: 'Rumus Pendahuluan: JETUHUP',
       subtitle: bahanNote,
       points: [
         'JE — Jenis Pendahuluan: Definisi / Pendapat Tokoh / Peribahasa.',
@@ -86,12 +126,12 @@ function getKaranganFormulaSlides(ctx) {
         'HU — Huraian Tema: Jelaskan sebab atau kepentingan isu ("Hal ini dikatakan demikian kerana...").',
         'P — Persoalan: Akhiri dengan ayat tanya berfokus soalan ("Persoalannya, apakah...?").'
       ],
-      tip: 'Contoh kerangka: "Pada era modenisasi... Hal ini dikatakan demikian kerana... Persoalannya, apakah...?"'
+      tip: 'Kerangka pantas: "Pada era modenisasi... Hal ini dikatakan demikian kerana... Persoalannya, apakah...?"'
     },
     {
-      tag: 'RUMUS PERENGGAN ISI',
-      title: 'Formula Perenggan Isi: TOHUCOKEP',
-      subtitle: `Aplikasi penulisan terancang untuk ${ctx.tingkatan} — Tajuk: ${ctx.tajuk}`,
+      tag: 'TEKNIK MENJAWAB KARANGAN • PERENGGAN ISI',
+      title: 'Rumus Perenggan Isi: TOHUCOKEP',
+      subtitle: `Aplikasi penulisan terancang — ${ctx.tajuk}`,
       points: [
         'TO — Topik / Isi Utama: Gabungkan Kata Kunci Fokus + Isu/Tema + Isi.',
         'HU — Huraian: Terangkan sebab/mekanisme ("Hal ini dikatakan demikian kerana...").',
@@ -102,9 +142,9 @@ function getKaranganFormulaSlides(ctx) {
       tip: 'Variasikan penanda wacana: "Sebagai pembuka tirai...", "Dari kodifikasi yang berbeza...", "Bertunjangkan isu yang sama...".'
     },
     {
-      tag: 'RUMUS KESIMPULAN',
-      title: 'Formula Penutup: KECAHA',
-      subtitle: 'Penutup yang mantap, padat dan menyentuh nilai murni / masyarakat MADANI',
+      tag: 'TEKNIK MENJAWAB KARANGAN • KESIMPULAN',
+      title: 'Rumus Penutup: KECAHA',
+      subtitle: 'Penutup mantap, padat dan menyentuh nilai murni / masyarakat MADANI',
       points: [
         'KE — Kesimpulan Keseluruhan: Rumuskan semula isu/tema secara tuntas.',
         'CA — Cadangan: Seruan tindakan semua pihak ("Oleh itu, semua pihak haruslah bersinergi bagai aur dengan tebing...").',
@@ -146,48 +186,94 @@ function getKertas2FormulaSlides(ctx) {
 function buildCreativeSlideDeck(mode = 'AUTO') {
   const ctx = getSlideRphContext();
   const slides = [];
+  const bt = ctx.bukuTeks;
+  const btLabel = bt ? `Buku Teks ${bt.tingkatan} (m/s ${bt.msLabel || bt.ms})` : `${ctx.tingkatan}`;
+  const seg = splitTextbookSegments(bt?.isi || '');
 
-  // Slaid 1: Muka Hadapan Kreatif
+  // SLAID 1: TAJUK PELAJARAN (MUKA HADAPAN KREATIF)
   slides.push({
     tag: `${ctx.tingkatan.toUpperCase()} • ${ctx.tema.toUpperCase()}`,
     title: ctx.tajuk,
-    subtitle: `Mata Pelajaran Bahasa Melayu • ${ctx.kelas ? ctx.kelas + ' • ' : ''}${ctx.guru}`,
+    subtitle: `Bahasa Melayu • ${ctx.kelas ? ctx.kelas + ' • ' : ''}${ctx.guru}`,
     points: [
-      `Standard Kandungan: ${ctx.skText}`,
-      `Standard Pembelajaran: ${ctx.spText}`
+      `Tema: ${ctx.tema}`,
+      `Sumber Bahan: ${btLabel}${bt?.tajuk ? ' — ' + bt.tajuk : ''}`
     ],
     tip: 'Warkah Nirmala • MRSM Bagan Datuk — "Keunggulan Pedagogi, Kecemerlangan Generasi"',
     isCover: true
   });
 
-  // Slaid 2: Objektif Pembelajaran
+  // SLAID 2: SK, SP & OBJEKTIF PEMBELAJARAN
+  const objLines = ctx.objText
+    .replace(/^Pada akhir pengajaran dan pembelajaran,\s*murid dapat:\s*/i, '')
+    .split(/\n+/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .slice(0, 2);
+
   slides.push({
-    tag: 'MATLAMAT PdPc',
-    title: 'Objektif Pembelajaran Hari Ini',
-    subtitle: `Tema: ${ctx.tema}`,
-    points: ctx.objText.split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 4),
-    tip: 'Murid dibimbing secara terbeza mengikut tahap penguasaan masing-masing.'
+    tag: 'MATLAMAT PEMBELAJARAN',
+    title: 'Standard Kandungan, SP & Objektif',
+    subtitle: `Rujukan Rasmi Kurikulum ${ctx.tingkatan}`,
+    points: [
+      `Standard Kandungan (SK): ${ctx.skList[0] || '-'}`,
+      `Standard Pembelajaran (SP): ${ctx.spList.join(' | ') || '-'}`,
+      ...objLines.map((o, i) => `Objektif ${i + 1}: ${o}`)
+    ],
+    tip: 'Fahami sasaran pembelajaran hari ini sebelum meneroka bahan.'
   });
 
-  const combinedSp = ctx.spText.toLowerCase();
+  const combinedSp = ctx.spList.join(' ').toLowerCase();
   const isKaranganMode = mode === 'KARANGAN' || (mode === 'AUTO' && /menulis|karangan|perenggan|3\.4\.|4\.2\.|4\.3\./.test(combinedSp + ' ' + ctx.tajuk.toLowerCase()));
   const isKertas2Mode = mode === 'KERTAS2' || (mode === 'AUTO' && /morfologi|sintaksis|penyuntingan|standard|rumusan|novel|3\.5\.|3\.7\.|5\.[1-6]\./.test(combinedSp + ' ' + ctx.tajuk.toLowerCase()));
 
-  if (mode === 'PDPC' || mode === 'AUTO') {
-    // Slaid Aktiviti 5P1R
-    ctx.rows.forEach((r, idx) => {
-      const sentences = r.body
-        .split(/(?:\n|•|\.\s+)/)
-        .map(s => s.trim())
-        .filter(s => s.length > 4)
-        .slice(0, 4);
-      slides.push({
-        tag: `FASA ${idx + 1} • ${r.phase.toUpperCase()}`,
-        title: r.phase,
-        subtitle: ctx.tajuk,
-        points: sentences.length ? sentences : [r.body],
-        tip: 'Aktiviti berpusatkan murid & selaras dengan pendekatan 5P1R.'
-      });
+  if (mode === 'AUTO' || mode === 'PDPC') {
+    // SLAID 3: CETUS MINDA & RANGSANGAN BUKU TEKS
+    slides.push({
+      tag: `CETUS MINDA • ${btLabel.toUpperCase()}`,
+      title: 'Jom Fikir & Teroka!',
+      subtitle: bt?.tajuk ? `Topik Buku Teks: ${bt.tajuk}` : `Tema: ${ctx.tema}`,
+      points: seg.questions.length
+        ? seg.questions.map(q => `❓ ${q}`)
+        : [
+            `❓ Apakah pengalaman anda berkaitan "${ctx.tajuk}" dalam kehidupan seharian?`,
+            `❓ Mengapakah isu "${ctx.tema}" penting kepada masyarakat dan negara?`,
+            `📖 Rujuk ${btLabel} dan teliti bahan grafik/petikan yang dipaparkan.`
+          ],
+      tip: 'Kongsi pandangan awal anda secara berpasangan (Think-Pair-Share) selama 2 minit!'
+    });
+
+    // SLAID 4: INTI PATI & KONSEP UTAMA DARIPADA BUKU TEKS
+    slides.push({
+      tag: `BAHAN OLAHAN BUKU TEKS • M/S ${bt ? (bt.msLabel || bt.ms) : '-'}`,
+      title: 'Inti Pati & Maklumat Penting',
+      subtitle: 'Ringkasan bahan bacaan yang mudah difahami',
+      points: seg.facts.length
+        ? seg.facts.map(f => f)
+        : [
+            `Fokus utama tajuk "${ctx.tajuk}" berkait rapat dengan tema ${ctx.tema}.`,
+            'Kenal pasti idea utama, bukti sokongan serta kosa kata baharu daripada petikan.',
+            'Hubung kaitkan maklumat tersurat dan tersirat dengan situasi sebenar.'
+          ],
+      tip: `Gunakan teknik bacaan pantas (imbasan / KWLH) sambil merujuk ${btLabel}.`
+    });
+
+    // SLAID 5: AKTIVITI MURID INTERAKTIF (TERBEZA)
+    slides.push({
+      tag: 'AKTIVITI MURID • PEMBELAJARAN BERPUSATKAN MURID',
+      title: 'Tugasan Kumpulan & Latihan Terbeza',
+      subtitle: `Berdasarkan tugasan ${btLabel}`,
+      points: seg.tasks.length
+        ? [
+            ...seg.tasks.slice(0, 3),
+            '🌟 Cabaran Terbeza: Aras Asas (isi utama berpandu) • Aras Sederhana (huraian + contoh) • Aras Tinggi (rumusan kritis & pembentangan kreatif).'
+          ]
+        : [
+            `1. Dalam kumpulan, analisis maklumat utama tentang "${ctx.tajuk}".`,
+            '2. Susun isi penting ke dalam Peta Pemikiran i-THINK / pengurusan grafik.',
+            '3. Bentangkan hasil kerja kumpulan melalui aktiviti Gallery Walk.'
+          ],
+      tip: 'Setiap ahli kumpulan memainkan peranan aktif dan bertatasusila.'
     });
   }
 
@@ -198,15 +284,15 @@ function buildCreativeSlideDeck(mode = 'AUTO') {
     slides.push(...getKertas2FormulaSlides(ctx));
   }
 
-  // Slaid Penutup / Tiket Keluar
+  // SLAID PENUTUP: KUIZ PANTAS / TIKET KELUAR
   slides.push({
-    tag: 'REFLEKSI & PENILAIAN',
-    title: 'Tiket Keluar & Rumusan Kendiri',
-    subtitle: 'Semak kefahaman sebelum sesi PdPc tamat',
+    tag: 'UJI MINDA & TIKET KELUAR',
+    title: 'Semak Kefahaman Anda!',
+    subtitle: `Refleksi Pantas — ${ctx.tajuk}`,
     points: [
-      '1. Nyatakan satu (1) ilmu atau rumus baharu yang anda kuasai hari ini.',
-      '2. Jelaskan satu (1) langkah penambahbaikan untuk tugasan seterusnya.',
-      '3. Kongsikan bersama-sama rakan secara bertatasusila.'
+      `1. Nyatakan dua (2) isi atau konsep utama yang dipelajari daripada ${btLabel}.`,
+      '2. Berikan satu (1) contoh aplikasi ilmu ini dalam kehidupan harian anda.',
+      '3. Tulis satu (1) soalan atau perkara yang ingin anda dalami lagi pada kelas berikutnya.'
     ],
     tip: 'Tahniah! Teruskan kecemerlangan Bahasa Melayu.'
   });
@@ -269,7 +355,7 @@ function updateActiveSlideField(field, value, pointIdx = null) {
   if (!slide) return;
   if (field === 'point' && pointIdx !== null && Array.isArray(slide.points)) {
     slide.points[pointIdx] = value;
-  } else if (field === 'title' || field === 'subtitle' || field === 'tip') {
+  } else if (field === 'title' || field === 'subtitle' || field === 'tip' || field === 'tag') {
     slide[field] = value;
   }
 }
@@ -346,7 +432,7 @@ function buildStandalonePresentationHtml() {
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-<title>Slide PdPc — ${escapeHtml(ctx.tajuk)}</title>
+<title>Slide Bahan PdP — ${escapeHtml(ctx.tajuk)}</title>
 <style>
   *{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
   body{margin:0;background:#0f172a;color:#0f172a;display:flex;flex-direction:column;min-height:100vh}
@@ -400,17 +486,17 @@ render();
 function downloadCreativeSlideDeckHtml() {
   const html = buildStandalonePresentationHtml();
   const ctx = getSlideRphContext();
-  const safeName = (ctx.tajuk || 'slide-pdpc').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+  const safeName = (ctx.tajuk || 'slide-bahan-pdp').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
   const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `slide-${safeName}.html`;
+  a.download = `slide-pdp-${safeName}.html`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  if (typeof showToast === 'function') showToast('Dek Slaid Interaktif (.html) berjaya dimuat turun!');
+  if (typeof showToast === 'function') showToast('Dek Slaid Bahan PdP (.html) berjaya dimuat turun!');
 }
 
 function openFullscreenSlidePresenter() {
