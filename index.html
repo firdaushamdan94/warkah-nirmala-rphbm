@@ -876,7 +876,7 @@
                   <span id="dd-count-bbm" class="text-[10px] font-semibold text-tealbrand dark:text-mintbrand">4 dipilih</span>
                 </div>
                 <button type="button" id="dd-btn-bbm" onclick="toggleChecklistDropdown('bbm', event)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 hover:border-tealbrand px-3 py-2 text-left text-xs transition-all focus:outline-none focus:ring-2 focus:ring-tealbrand">
-                  <span id="dd-summary-bbm" class="truncate text-slate-700 dark:text-slate-200 font-medium">Pilih BBM...</span>
+                  <span id="dd-summary-bbm" class="whitespace-normal break-words leading-snug text-slate-700 dark:text-slate-200 font-medium">Pilih BBM...</span>
                   <svg id="dd-arrow-bbm" class="w-4 h-4 shrink-0 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                 </button>
                 <div id="dd-panel-bbm" class="hidden absolute z-30 mt-1.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 shadow-xl p-2.5 space-y-2">
@@ -898,7 +898,7 @@
                   <span id="dd-count-emk" class="text-[10px] font-semibold text-tealbrand dark:text-mintbrand">5 dipilih</span>
                 </div>
                 <button type="button" id="dd-btn-emk" onclick="toggleChecklistDropdown('emk', event)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 hover:border-tealbrand px-3 py-2 text-left text-xs transition-all focus:outline-none focus:ring-2 focus:ring-tealbrand">
-                  <span id="dd-summary-emk" class="truncate text-slate-700 dark:text-slate-200 font-medium">Pilih EMK...</span>
+                  <span id="dd-summary-emk" class="whitespace-normal break-words leading-snug text-slate-700 dark:text-slate-200 font-medium">Pilih EMK...</span>
                   <svg id="dd-arrow-emk" class="w-4 h-4 shrink-0 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                 </button>
                 <div id="dd-panel-emk" class="hidden absolute z-30 mt-1.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 shadow-xl p-2.5 space-y-2">
@@ -920,7 +920,7 @@
                   <span id="dd-count-kbat" class="text-[10px] font-semibold text-tealbrand dark:text-mintbrand">3 dipilih</span>
                 </div>
                 <button type="button" id="dd-btn-kbat" onclick="toggleChecklistDropdown('kbat', event)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 hover:border-tealbrand px-3 py-2 text-left text-xs transition-all focus:outline-none focus:ring-2 focus:ring-tealbrand">
-                  <span id="dd-summary-kbat" class="truncate text-slate-700 dark:text-slate-200 font-medium">Pilih Elemen KBAT...</span>
+                  <span id="dd-summary-kbat" class="whitespace-normal break-words leading-snug text-slate-700 dark:text-slate-200 font-medium">Pilih Elemen KBAT...</span>
                   <svg id="dd-arrow-kbat" class="w-4 h-4 shrink-0 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                 </button>
                 <div id="dd-panel-kbat" class="hidden absolute z-30 mt-1.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 shadow-xl p-2.5 space-y-2">
@@ -942,7 +942,7 @@
                   <span id="dd-count-pentaksiran" class="text-[10px] font-semibold text-tealbrand dark:text-mintbrand">4 dipilih</span>
                 </div>
                 <button type="button" id="dd-btn-pentaksiran" onclick="toggleChecklistDropdown('pentaksiran', event)" aria-expanded="false" class="w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 hover:border-tealbrand px-3 py-2 text-left text-xs transition-all focus:outline-none focus:ring-2 focus:ring-tealbrand">
-                  <span id="dd-summary-pentaksiran" class="truncate text-slate-700 dark:text-slate-200 font-medium">Pilih Pentaksiran Formatif...</span>
+                  <span id="dd-summary-pentaksiran" class="whitespace-normal break-words leading-snug text-slate-700 dark:text-slate-200 font-medium">Pilih Pentaksiran Formatif...</span>
                   <svg id="dd-arrow-pentaksiran" class="w-4 h-4 shrink-0 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                 </button>
                 <div id="dd-panel-pentaksiran" class="hidden absolute z-30 mt-1.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 shadow-xl p-2.5 space-y-2">
@@ -4224,8 +4224,7 @@
       skillObj.groups.forEach((group, idx) => {
         const opt = document.createElement('option');
         opt.value = group.skCode;
-        const shortSk = group.skDesc.length > 76 ? group.skDesc.slice(0, 76) + '...' : group.skDesc;
-        opt.textContent = `${group.skCode} — ${shortSk}`;
+        opt.textContent = `${group.skCode} — ${group.skDesc}`;
         opt.setAttribute('data-skdesc', group.skDesc);
         skSel.appendChild(opt);
         if (targetSkCode && group.skCode === targetSkCode) {
@@ -4258,8 +4257,7 @@
       group.sp.forEach((item, idx) => {
         const opt = document.createElement('option');
         opt.value = item.code;
-        const shortDesc = item.desc.length > 78 ? item.desc.slice(0, 78) + '...' : item.desc;
-        opt.textContent = `${item.code} — ${shortDesc}`;
+        opt.textContent = `${item.code} — ${item.desc}`;
         opt.setAttribute('data-desc', item.desc);
         opt.setAttribute('data-skcode', group.skCode);
         opt.setAttribute('data-skdesc', group.skDesc);
@@ -4916,12 +4914,12 @@
 
       if (preview) {
         const spHtml = matchedSPs.length > 0
-          ? `<div class="text-[10.5px] font-semibold text-navy dark:text-mintbrand bg-tealbrand/10 dark:bg-mintbrand/10 border border-tealbrand/25 rounded-md px-2 py-1">✨ <strong>SP Buku Teks Dikesan &amp; Dipilih:</strong> ${matchedSPs.map(m => `${escapeHtml(m.spCode)} (${escapeHtml(m.spDesc.slice(0, 85))}${m.spDesc.length > 85 ? '...' : ''})`).join(' &bull; ')}</div>`
+          ? `<div class="text-[10.5px] font-semibold text-navy dark:text-mintbrand bg-tealbrand/10 dark:bg-mintbrand/10 border border-tealbrand/25 rounded-md px-2 py-1 whitespace-normal break-words">✨ <strong>SP Buku Teks Dikesan &amp; Dipilih:</strong> ${matchedSPs.map(m => `${escapeHtml(m.spCode)} (${escapeHtml(m.spDesc)})`).join(' &bull; ')}</div>`
           : `<div class="text-[10px] text-slate-500 dark:text-slate-400">Tiada kod SP bercetak dikesan pada halaman ini (anda boleh pilih SP secara manual atau masukkan julat halaman seperti 6 hingga 7).</div>`;
         preview.innerHTML = `
-          <div><span class="font-bold text-tealbrand dark:text-mintbrand">m/s ${escapeHtml(msLabel)}</span>${tajukFound ? ` &bull; <strong>${escapeHtml(tajukFound)}</strong>` : ''}</div>
+          <div class="whitespace-normal break-words"><span class="font-bold text-tealbrand dark:text-mintbrand">m/s ${escapeHtml(msLabel)}</span>${tajukFound ? ` &bull; <strong>${escapeHtml(tajukFound)}</strong>` : ''}</div>
           ${spHtml}
-          <div class="text-slate-500 dark:text-slate-400">${escapeHtml(combinedIsi.slice(0, 190))}${combinedIsi.length > 190 ? '...' : ''}</div>
+          <div class="text-slate-500 dark:text-slate-400 whitespace-normal break-words">${escapeHtml(combinedIsi)}</div>
         `;
         preview.classList.remove('hidden');
       }
