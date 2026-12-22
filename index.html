@@ -672,9 +672,61 @@
               <span id="curriculum-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-navy/10 dark:bg-mintbrand/15 text-navy dark:text-mintbrand">DSKP KSSM (TP 1–6)</span>
             </div>
 
-            <!-- Notis khas KP2027 apabila Tingkatan 1 dipilih -->
+            <!-- Notis & Panel Khas KP2027 apabila Tingkatan 1 dipilih -->
             <div id="kp2027-notice" class="hidden p-2.5 rounded-xl bg-tealbrand/10 dark:bg-tealbrand/20 border border-tealbrand/25 text-[11px] text-navy dark:text-mintbrand leading-relaxed">
               <strong>Mod KP2027 (Tingkatan 1):</strong> Merangkumi <strong>10 Tema Rasmi KP2027</strong>; Kemahiran <strong>1.0 Mendengar</strong> &amp; <strong>2.0 Bertutur</strong> diasingkan; <strong>3.0 Membaca</strong> &amp; <strong>4.0 Menulis</strong>. Aspek Seni Bahasa &amp; Tatabahasa diserapkan tanpa kod bernombor. Tahap Penguasaan: <strong>TP 1–4</strong>.
+            </div>
+
+            <div id="kp27-kurikulum-panel" class="hidden p-3 rounded-xl bg-emerald-50/70 dark:bg-navy-800/80 border border-emerald-200 dark:border-tealbrand/35 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-navy dark:text-mintbrand">✨ Elemen Baharu KP2027 (Tingkatan 1)</span>
+                <span class="text-[10px] font-semibold text-tealbrand dark:text-mintbrand">BPK KPM</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label for="input-kp27-karakter" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Pembentukan Karakter (4 Teras)</label>
+                  <select id="input-kp27-karakter" onchange="generateRPH(true)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs font-semibold">
+                    <option value="Penyayang (Kasih sayang, hormat, bersyukur, berdisiplin)">Penyayang (Hormat &amp; Kasih Sayang)</option>
+                    <option value="Berdaya Tahan (Harga diri, tabah, berkeyakinan & berdikari)">Berdaya Tahan (Tabah &amp; Berdikari)</option>
+                    <option value="Berupaya Memimpin (Ihsan, empati, rasional, integriti & keberanian)">Berupaya Memimpin (Integriti &amp; Empati)</option>
+                    <option value="Warganegara Aktif (Patriotisme, kerjasama, toleransi & prihatin)">Warganegara Aktif (Kerjasama &amp; Prihatin)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="input-kp27-kompetensi" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Kompetensi Utama (7 Kompetensi)</label>
+                  <select id="input-kp27-kompetensi" onchange="generateRPH(true)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs font-semibold">
+                    <option value="AUTO">Automatik Mengikut Kemahiran</option>
+                    <option value="Komunikasi">Komunikasi</option>
+                    <option value="Kemahiran Berfikir">Kemahiran Berfikir</option>
+                    <option value="Literasi Pelbagai">Literasi Pelbagai</option>
+                    <option value="Fasih Digital">Fasih Digital</option>
+                    <option value="Perkembangan Diri">Perkembangan Diri</option>
+                    <option value="Tanggungjawab">Tanggungjawab</option>
+                    <option value="Pembelajaran Sepanjang Hayat">Pembelajaran Sepanjang Hayat</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="input-kp27-ent" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Elemen Nilai Tambah (ENT)</label>
+                  <select id="input-kp27-ent" onchange="generateRPH(true)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs font-semibold">
+                    <option value="Pendidikan untuk Pembangunan Mampan (ESD)">Pembangunan Mampan (ESD)</option>
+                    <option value="Pendidikan Kewangan">Pendidikan Kewangan</option>
+                    <option value="Pendidikan Keselamatan Jalan Raya (PKJR)">Keselamatan Jalan Raya (PKJR)</option>
+                    <option value="ESD + PKJR + Pendidikan Kewangan">Gabungan ENT KP2027</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="input-kp27-tp-sasaran" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Tahap Penguasaan (TP 1–4)</label>
+                  <select id="input-kp27-tp-sasaran" onchange="generateRPH(true)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs font-semibold">
+                    <option value="TP 1–4 (Terbeza 3 Aras: Rendah, Sederhana & Tinggi)">Terbeza 3 Aras (TP 1–4)</option>
+                    <option value="TP 3 (Buat — Berdasarkan Bahan)">TP 3: Buat (Berdasarkan Bahan)</option>
+                    <option value="TP 4 (Amal — Situasi Sebenar Secara Kreatif & Spontan)">TP 4: Amal (Situasi Sebenar)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="input-kp27-penyerapan" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Penyerapan Tatabahasa / Seni Bahasa (KP2027)</label>
+                <input type="text" id="input-kp27-penyerapan" oninput="generateRPH(true)" placeholder="cth: Ayat Tanya / Ayat Majmuk / Nilai Murni & Pantun" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-2.5 py-1.5 text-xs" />
+              </div>
             </div>
 
             <div>
@@ -1037,8 +1089,12 @@
                   <td colspan="3" class="px-3 py-2 border border-slate-300" contenteditable="true" id="doc-sp">-</td>
                 </tr>
                 <tr id="doc-kompetensi-row" class="hidden">
-                  <th class="bg-tealbrand/10 text-navy text-left px-3 py-2 font-bold border border-slate-300 align-top">Kompetensi (KP2027)</th>
+                  <th class="bg-tealbrand/10 text-navy text-left px-3 py-2 font-bold border border-slate-300 align-top">Kompetensi &amp; ENT (KP2027)</th>
                   <td colspan="3" class="px-3 py-2 border border-slate-300" contenteditable="true" id="doc-kompetensi">-</td>
+                </tr>
+                <tr id="doc-karakter-row" class="hidden">
+                  <th class="bg-emerald-50 text-navy text-left px-3 py-2 font-bold border border-slate-300 align-top">Pembentukan Karakter (KP2027)</th>
+                  <td colspan="3" class="px-3 py-2 border border-slate-300" contenteditable="true" id="doc-karakter">-</td>
                 </tr>
                 <tr>
                   <th class="bg-slate-100 text-navy text-left px-3 py-2 font-bold border border-slate-300 align-top">Objektif Pembelajaran</th>
@@ -3832,6 +3888,8 @@
         ? "DK KP2027 (10 Tema • TP 1–4)"
         : "DSKP KSSM (18 Tema • TP 1–6)";
       document.getElementById('kp2027-notice').classList.toggle('hidden', !isKP2027);
+      const kp27Panel = document.getElementById('kp27-kurikulum-panel');
+      if (kp27Panel) kp27Panel.classList.toggle('hidden', !isKP2027);
 
       // Kemas kini senarai Tema (10 Tema KP2027 untuk T1; 18 Tema KSSM untuk T2–T5)
       renderTemaOptions(isKP2027, preferredTema);
@@ -4503,15 +4561,32 @@
         ? "Perincian Fokus (KP2027)"
         : "Standard Pembelajaran";
 
-      // Baris Kompetensi khusus KP2027 Tingkatan 1 (gabung jika kedua-dua kemahiran ada kompetensi)
-      const kompTexts = Array.from(new Set(selectedPairs.map(p => p.kompetensi).filter(Boolean)));
+      // Baris Kompetensi, ENT & Pembentukan Karakter khusus KP2027 Tingkatan 1
+      const kp27KompSel = document.getElementById('input-kp27-kompetensi')?.value || 'AUTO';
+      const kompTexts = (kp27KompSel && kp27KompSel !== 'AUTO')
+        ? [kp27KompSel]
+        : Array.from(new Set(selectedPairs.map(p => p.kompetensi).filter(Boolean)));
+      const kp27Ent = document.getElementById('input-kp27-ent')?.value || 'Pendidikan untuk Pembangunan Mampan (ESD)';
+      const kp27Karakter = document.getElementById('input-kp27-karakter')?.value || 'Penyayang (Kasih sayang, hormat, bersyukur, berdisiplin)';
+      const kp27TpSasaran = document.getElementById('input-kp27-tp-sasaran')?.value || 'TP 1–4 (Terbeza 3 Aras: Rendah, Sederhana & Tinggi)';
+      const kp27Penyerapan = document.getElementById('input-kp27-penyerapan')?.value.trim() || '';
+
       const kompRow = document.getElementById('doc-kompetensi-row');
+      const karakterRow = document.getElementById('doc-karakter-row');
       if (isKP2027 && kompTexts.length > 0) {
         kompRow.classList.remove('hidden');
-        document.getElementById('doc-kompetensi').textContent = kompTexts.join(' | ');
+        document.getElementById('doc-kompetensi').innerHTML = `<strong>${escapeHtml(kompTexts.join(' | '))}</strong> &bull; <strong>ENT:</strong> ${escapeHtml(kp27Ent)} &bull; <strong>Sasaran:</strong> ${escapeHtml(kp27TpSasaran)}`;
+        if (karakterRow) {
+          karakterRow.classList.remove('hidden');
+          document.getElementById('doc-karakter').innerHTML = `<strong>${escapeHtml(kp27Karakter)}</strong>${kp27Penyerapan ? ` &bull; <strong>Penyerapan:</strong> ${escapeHtml(kp27Penyerapan)}` : ''}`;
+        }
       } else {
         kompRow.classList.add('hidden');
+        if (karakterRow) karakterRow.classList.add('hidden');
       }
+      const kp27Meta = isKP2027
+        ? { karakter: kp27Karakter, kompetensi: kompTexts.join(' | '), ent: kp27Ent, tpSasaran: kp27TpSasaran, penyerapan: kp27Penyerapan }
+        : null;
 
       // Objektif Pembelajaran
       const { objektifHtml } = buildObjectivesAndCriteria(skillInfo.objType, tajuk, tema, ithinkShort);
@@ -4541,7 +4616,7 @@
 
       document.getElementById('doc-aktiviti-body').innerHTML = buildActivitiesRows(
         format, skillInfo.objType, tajuk, tema, ithinkShort, nilai, tempoh,
-        { skList, spList, tingkatan, isKP2027, variationIdx: dailyVarIdx, isDaily: true }
+        { skList, spList, tingkatan, isKP2027, variationIdx: dailyVarIdx, isDaily: true, kp27Meta }
       );
 
       // Kemas kini Jadual 4 Komponen Berasingan (disimpan untuk RPM)
@@ -5089,6 +5164,7 @@
           spList: smartCtx?.spList || [],
           tingkatan: smartCtx?.tingkatan || '',
           isKP2027: Boolean(smartCtx?.isKP2027),
+          kp27Meta: smartCtx?.kp27Meta || null,
           variationIdx: Number.isFinite(smartCtx?.variationIdx) ? smartCtx.variationIdx : 0,
           bukuTeks: (smartCtx && smartCtx.bukuTeks !== undefined) ? smartCtx.bukuTeks : getActiveBukuTeksContext()
         });
