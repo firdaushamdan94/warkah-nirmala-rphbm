@@ -1710,10 +1710,14 @@ function buildSmart5P1RActivities(opts) {
   const chosenIdx = variationIdx % variants.length;
   const bp = variants[chosenIdx];
 
-  // Pembahagian masa 5P1R mengikut tempoh kelas (60 Minit / 90 Minit)
-  const masa = tempoh === 90
-    ? { pelibatan: 10, penerokaan: 20, penerangan: 15, pengembangan: 25, penilaian: 15, rumusan: 5 }
-    : { pelibatan: 5,  penerokaan: 15, penerangan: 10, pengembangan: 15, penilaian: 10, rumusan: 5 };
+  // Pembahagian masa 5P1R / 5P Ringkas mengikut tempoh kelas (60 Minit / 90 Minit)
+  const masa = (format === 'RINGKAS_5P')
+    ? (tempoh === 90
+      ? { pelibatan: 10, penerokaan: 20, penerangan: 20, pengembangan: 25, penilaian: 15, rumusan: 0 }
+      : { pelibatan: 5,  penerokaan: 15, penerangan: 15, pengembangan: 15, penilaian: 10, rumusan: 0 })
+    : (tempoh === 90
+      ? { pelibatan: 10, penerokaan: 20, penerangan: 15, pengembangan: 25, penilaian: 15, rumusan: 5 }
+      : { pelibatan: 5,  penerokaan: 15, penerangan: 10, pengembangan: 15, penilaian: 10, rumusan: 5 });
 
   // Salin langkah supaya boleh selitkan ciri format HIKMAH & gabung jalin SP ke-2 tanpa ubah sumber
   const p1 = [...bp.p1];
@@ -1746,8 +1750,10 @@ function buildSmart5P1RActivities(opts) {
     { num: 6, name: 'Rumusan',      min: masa.rumusan,      items: p6.map(toStudentCentricLine) }
   ];
 
-  const html = phases.map(ph => {
-    if (format === 'COMPACT') {
+  const activePhases = (format === 'RINGKAS_5P') ? phases.slice(0, 5) : phases;
+
+  const html = activePhases.map(ph => {
+    if (format === 'COMPACT' || format === 'RINGKAS_5P') {
       const compactText = ph.items[0] + (ph.num === 4 && sp2Short ? ` ${ph.items[ph.items.length - 1]}` : '');
       return `
         <tr>

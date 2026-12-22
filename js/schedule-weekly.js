@@ -2816,6 +2816,7 @@ function generateWeeklyRPHs() {
   const formatLabels = {
     KPM: 'Standard KPM',
     HIKMAH: '5E HIKMAH MRSM',
+    RINGKAS_5P: 'Versi Ringkas 5P',
     COMPACT: 'Compact 1-Muka'
   };
 
@@ -2942,7 +2943,9 @@ function generateWeeklyRPHs() {
     const tempohLabel = slot.tempoh === 90 ? 'Kelas 1 Jam 30 Minit (90 Minit)' : 'Kelas 1 Jam (60 Minit)';
     const pedLabel = format === 'HIKMAH'
       ? `5E HIKMAH MRSM + Rumusan • ${tempohLabel}`
-      : (format === 'COMPACT' ? `6 Fasa Ringkas • ${tempohLabel}` : `Model 5E + Rumusan • ${tempohLabel}`);
+      : (format === 'RINGKAS_5P'
+        ? `Versi Ringkas 5P (Pelibatan–Penilaian) • ${tempohLabel}`
+        : (format === 'COMPACT' ? `6 Fasa Ringkas • ${tempohLabel}` : `Model 5E + Rumusan • ${tempohLabel}`));
 
     const kompList = Array.from(new Set([skillInfo.kompetensi, hasSecond ? skill2Info.kompetensi : ''].filter(Boolean)));
     const kompRowHtml = isKP2027 && kompList.length > 0
