@@ -1135,7 +1135,10 @@
               <tbody>
                 <tr>
                   <th class="w-1/4 bg-tealbrand/15 text-navy text-left px-3 py-2.5 font-bold border border-slate-300 align-top">
-                    Refleksi
+                    <div>Refleksi</div>
+                    <button type="button" id="btn-jana-refleksi" onclick="generateAutoReflection()" class="no-print mt-1.5 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-navy hover:bg-navy-700 text-white shadow-sm transition">
+                      <span>✨ Jana Refleksi</span>
+                    </button>
                   </th>
                   <td colspan="3" class="px-3 py-2.5 border border-slate-300 leading-relaxed align-top h-16" contenteditable="true" id="doc-refleksi"></td>
                 </tr>
@@ -4637,6 +4640,37 @@
       generateRPH(false);
     }
 
+    let _autoReflectionIdx = 0;
+    function generateAutoReflection() {
+      const hadir = parseInt(document.getElementById('input-hadir')?.value, 10) || 28;
+      const jumlah = parseInt(document.getElementById('input-jumlah')?.value, 10) || hadir || 30;
+      const tajuk = document.getElementById('input-tajuk')?.value.trim() || 'topik pelajaran';
+      const pairs = (typeof getSelectedSKSPPairs === 'function') ? getSelectedSKSPPairs() : [];
+      const spCodes = pairs.map(p => p.spCode).filter(Boolean).join(', ') || 'SP ditetapkan';
+      const tidakCapai = Math.max(0, Math.min(3, Math.floor(hadir * 0.1)));
+      const capai = Math.max(1, hadir - tidakCapai);
+      const pct = Math.round((capai / Math.max(1, hadir)) * 100);
+
+      const templates = [
+        `${capai} / ${hadir} orang murid (${pct}%) berjaya mencapai objektif pembelajaran bagi tajuk "${tajuk}" (${spCodes}) dan menunjukkan penglibatan aktif sepanjang aktiviti PdPc. ${tidakCapai > 0 ? `${tidakCapai} orang murid yang masih memerlukan bimbingan akan diberikan latihan pemulihan berfokus pada sesi berikutnya.` : 'Semua murid diberikan aktiviti pengayaan kendiri sebagai pengukuhan.'}`,
+        `PdPc berjalan lancar dan objektif pembelajaran (${spCodes}) tercapai. Seramai ${capai} daripada ${hadir} orang murid hadir dapat menyelesaikan tugasan "${tajuk}" dengan tepat. ${tidakCapai > 0 ? `${tidakCapai} orang murid dibimbing secara individu oleh guru untuk memantapkan pemahaman.` : 'Murid berjaya membentangkan hasil perbincangan secara kreatif dan bertatasusila.'}`,
+        `Sesi pembelajaran berpusatkan murid berjaya dilaksanakan dengan baik (${hadir}/${jumlah} hadir). Sebanyak ${pct}% murid (${capai} orang) menguasai kemahiran hari ini dan mampu mengaplikasikan konsep "${tajuk}". Tindakan susulan: pengukuhan dan semakan tugasan berterusan.`,
+        `Keseluruhannya, murid memberikan kerjasama yang amat positif dalam aktiviti berkumpulan bagi "${tajuk}" (${spCodes}). ${capai} / ${hadir} orang murid mencapai tahap penguasaan yang disasarkan manakala ${tidakCapai > 0 ? `${tidakCapai} orang murid` : 'murid yang tidak hadir'} akan dibantu melalui latihan susulan.`
+      ];
+
+      const chosen = templates[_autoReflectionIdx % templates.length];
+      _autoReflectionIdx += 1;
+
+      const el = document.getElementById('doc-refleksi');
+      if (el) {
+        el.textContent = chosen;
+        if (typeof renderFourColumnPreview === 'function') renderFourColumnPreview();
+      }
+      if (typeof showToast === 'function') {
+        showToast('Refleksi RPH berjaya dijana! Klik lagi untuk variasi lain.');
+      }
+    }
+
     function buildObjectivesAndCriteria(objType, tajuk, tema, ithinkShort) {
       const t = escapeHtml(tajuk);
       const tm = escapeHtml(tema);
@@ -5974,10 +6008,10 @@ ${refleksi}`;
       <div class="px-4 py-3 bg-slate-50 dark:bg-navy-800/70 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2">
           <select id="slide-deck-mode" onchange="regenerateSlideDeck()" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs font-semibold">
-            <option value="AUTO">Automatik (PdPc RPH + Rumus Berkaitan)</option>
-            <option value="PDPC">Slaid PdPc 5P1R Lengkap Sahaja</option>
-            <option value="KARANGAN">Fokus Teknik Karangan (JETUHUP • TOHUCOKEP • KECAHA)</option>
-            <option value="KERTAS2">Fokus Teknik Kertas 2 (PGKT • PUPPUL • CHATCC)</option>
+            <option value="AUTO">Automatik (Tajuk, SK/SP/Objektif &amp; Bahan Buku Teks)</option>
+            <option value="PDPC">Bahan PdP Buku Teks Sahaja (Slaid Murid)</option>
+            <option value="KARANGAN">Bahan PdP + Teknik Karangan (JETUHUP • TOHUCOKEP • KECAHA)</option>
+            <option value="KERTAS2">Bahan PdP + Teknik Kertas 2 (PGKT • PUPPUL • CHATCC)</option>
           </select>
           <select id="slide-deck-theme" onchange="onSlideThemeChange(this.value)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-navy-900 px-3 py-1.5 text-xs font-semibold">
             <option value="navy_teal">Tema: Warkah Nirmala (Navy &amp; Teal)</option>
