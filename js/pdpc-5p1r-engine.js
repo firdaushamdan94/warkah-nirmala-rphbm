@@ -1740,6 +1740,18 @@ function buildSmart5P1RActivities(opts) {
   if (sp2Short) {
     p4.push(`Gabung jalin ${sp2Short}: Murid turut mengintegrasikan aspek kemahiran kedua ini secara terancang dalam tugasan yang dihasilkan.`);
   }
+  if (isKP2027 && opts.kp27Meta) {
+    const km = opts.kp27Meta;
+    if (km.penyerapan) {
+      p3.push(`<strong>Penyerapan Aspek Tatabahasa / Seni Bahasa (KP2027):</strong> Murid mengenal pasti dan mengaplikasikan <em>${escapeHtml(km.penyerapan)}</em> dalam aktiviti kemahiran bahasa.`);
+    }
+    if (!/aras rendah|aras sederhana|aras tinggi/i.test(p4[0] || '')) {
+      p4[0] = `${p4[0].replace(/\.$/, '')} secara <strong>terbeza 3 aras KP2027</strong> (Aras Rendah, Sederhana &amp; Tinggi; ${escapeHtml(km.tpSasaran || 'TP 1–4')}).`;
+    }
+    if (km.karakter) {
+      p5.push(`<strong>Penyepaduan Karakter &amp; ENT (KP2027):</strong> Murid mengamalkan elemen karakter <em>${escapeHtml(km.karakter)}</em> serta mengaitkannya dengan <em>${escapeHtml(km.ent || 'ESD')}</em> dalam situasi sebenar.`);
+    }
+  }
 
   const phases = [
     { num: 1, name: 'Pelibatan',    min: masa.pelibatan,    items: p1.map(toStudentCentricLine) },
