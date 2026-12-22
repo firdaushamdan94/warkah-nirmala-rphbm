@@ -907,12 +907,24 @@
             </div>
           </div>
 
-          <!-- BUTANG JANA UTAMA -->
-          <div class="pt-2">
-            <button type="button" onclick="generateRPH()" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-navy via-tealbrand-600 to-tealbrand hover:from-navy-700 hover:to-tealbrand-500 text-white font-display font-bold text-sm sm:text-base shadow-lg shadow-tealbrand/25 transition-all transform active:scale-[0.99] flex items-center justify-center gap-2.5">
-              <svg class="w-5 h-5 text-mintbrand" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
-              <span>Jana RPH Pintar (30s)</span>
-            </button>
+          <!-- FORMAT PENJANAAN & BUTANG JANA UTAMA -->
+          <div class="pt-2 space-y-2.5">
+            <div>
+              <label for="input-rph-format" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Format Penjanaan RPH</label>
+              <select id="input-rph-format" onchange="generateRPH(true)" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-tealbrand">
+                <option value="HIKMAH">Lengkap (5P1R HIKMAH MRSM)</option>
+                <option value="RINGKAS_5P">Versi Ringkas (Mematuhi 5P: Pelibatan – Penilaian)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" onclick="generateRPH()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-navy via-tealbrand-600 to-tealbrand hover:from-navy-700 hover:to-tealbrand-500 text-white font-display font-bold text-xs sm:text-sm shadow-lg shadow-tealbrand/25 transition-all transform active:scale-[0.99] flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 text-mintbrand shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+                <span>Jana RPH Pintar (30s)</span>
+              </button>
+              <button type="button" id="btn-generate-ringkas-5p" onclick="generateCompact5PRPH()" class="w-full py-3 px-4 rounded-xl bg-tealbrand/10 hover:bg-tealbrand/20 dark:bg-tealbrand/20 dark:hover:bg-tealbrand/30 text-navy dark:text-mintbrand border border-tealbrand/35 font-display font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5">
+                <span>⚡ Jana Versi Ringkas (5P)</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -4440,7 +4452,7 @@
       const primaryPair = selectedPairs[0];
       const kemahiranKey = primaryPair.skillKey;
       const skillInfo = formData.skills[kemahiranKey];
-      const format = "HIKMAH";
+      const format = document.getElementById('input-rph-format')?.value || "HIKMAH";
       const selectedKbat = getCheckedValues('kbat-checkbox');
       const ithinkShort = selectedKbat.includes('Peta i-think')
         ? 'Peta Pemikiran i-THINK'
@@ -4505,18 +4517,23 @@
       const { objektifHtml } = buildObjectivesAndCriteria(skillInfo.objType, tajuk, tema, ithinkShort);
       document.getElementById('doc-objektif').innerHTML = objektifHtml;
 
-      // Format & Aktiviti PdPc (6 Fasa: Pelibatan, Penerokaan, Penerangan, Pengembangan, Penilaian, Rumusan)
+      // Format & Aktiviti PdPc (5P1R Lengkap atau Versi Ringkas 5P)
       const tempoh = getSelectedTempoh();
       const tempohLabel = tempoh === 90 ? "Kelas 1 Jam 30 Minit (90 Minit)" : "Kelas 1 Jam (60 Minit)";
       const formatLabels = {
         "KPM": "Standard KPM",
         "HIKMAH": "5E HIKMAH MRSM",
+        "RINGKAS_5P": "Versi Ringkas 5P",
         "COMPACT": "Compact 1-Muka"
       };
       const fmtBadgeEl = document.getElementById('doc-format-badge');
-      if (fmtBadgeEl) fmtBadgeEl.textContent = formatLabels[format];
+      if (fmtBadgeEl) fmtBadgeEl.textContent = formatLabels[format] || "5E HIKMAH MRSM";
       const pedLabelEl = document.getElementById('doc-pedagogy-label');
-      if (pedLabelEl) pedLabelEl.textContent = `5E HIKMAH MRSM + Rumusan • ${tempohLabel}`;
+      if (pedLabelEl) {
+        pedLabelEl.textContent = format === 'RINGKAS_5P'
+          ? `Versi Ringkas 5P (Pelibatan–Penilaian) • ${tempohLabel}`
+          : `5E HIKMAH MRSM + Rumusan • ${tempohLabel}`;
+      }
 
       const skList = Array.from(uniqueSKMap.entries()).map(([code, desc]) => ({ code, desc }));
       const spList = selectedPairs.map(s => ({ code: s.spCode, desc: s.spDesc }));
@@ -4531,8 +4548,15 @@
       renderFourColumnPreview();
 
       if (!silent) {
-        showToast(`RPH Bahasa Melayu ${formData.system} (${tingkatan}) berjaya dijana!`);
+        const modeTag = format === 'RINGKAS_5P' ? ' (Versi Ringkas 5P)' : '';
+        showToast(`RPH Bahasa Melayu ${formData.system} (${tingkatan})${modeTag} berjaya dijana!`);
       }
+    }
+
+    function generateCompact5PRPH() {
+      const fmtSel = document.getElementById('input-rph-format');
+      if (fmtSel) fmtSel.value = 'RINGKAS_5P';
+      generateRPH(false);
     }
 
     function buildObjectivesAndCriteria(objType, tajuk, tema, ithinkShort) {
